@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-03T00:27:44.942021+00:00",
+  "timestamp": "2026-11-15T05:44:42.050089+00:00",
   "repo": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
   "labels": [
     {
@@ -334,26 +334,42 @@
       "id": "PR_kwDOSlF_gM8AAAABMYZoOA",
       "title": "Fix repo name after move",
       "url": "https://github.com/ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs/pull/12",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "c2bo",
       "authorAssociation": "COLLABORATOR",
       "assignees": [],
       "labels": [],
       "body": "",
       "createdAt": "2026-11-02T19:05:36Z",
-      "updatedAt": "2026-11-02T19:05:48Z",
+      "updatedAt": "2026-11-12T19:07:30Z",
       "baseRepository": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
       "baseRefName": "main",
       "baseRefOid": "32b76b5f2ff67a7eaa734e1a477d82fd444b4f94",
       "headRepository": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
       "headRefName": "fix/repo-name-after-move",
       "headRefOid": "bbc724dbab0fa8248a4fecf10de1068bd6386428",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "closedAt": "2026-11-12T19:07:30Z",
+      "mergedAt": "2026-11-12T19:07:29Z",
+      "mergedBy": "c2bo",
+      "mergeCommit": {
+        "oid": "0bed2083bdac4b1bbb49bd55aee4a27bbafae552"
+      },
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOSlF_gM8AAAABXmnQCw",
+          "commit": {
+            "abbreviatedOid": "bbc724d"
+          },
+          "author": "brentzundel",
+          "authorAssociation": "COLLABORATOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-11-12T17:22:30Z",
+          "updatedAt": "2026-11-12T17:22:30Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
