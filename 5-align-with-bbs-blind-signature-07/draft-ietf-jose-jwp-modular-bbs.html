@@ -10,26 +10,26 @@
 <meta content="
        This document defines a digital credential format that uses JSON Web Proofs (JWP) as its container format and Blind BBS Signatures as its signature scheme combined with a modular framework for attaching zero-knowledge sub-proofs. This allows a Holder to reveal some attributes directly while proving predicates such as range or equality over the ones they keep hidden. A credential can additionally be bound to a Holder-held device key, with possession of the key proven in every presentation without revealing the public key or signature. Concrete sub-proof and device-binding constructions are not defined in this document, only the core serialization. The credential type definition and data model follow SD-JWT VC. 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="zero-knowledge proofs" name="keyword">
 <meta content="multi-message signatures" name="keyword">
 <meta content="BBS" name="keyword">
 <meta content="JWP" name="keyword">
 <meta content="draft-ietf-jose-jwp-modular-bbs-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.13.4
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.2
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-ietf-jose-jwp-modular-bbs.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1030,7 +1030,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1045,11 +1045,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">JWP-BBS</td>
-<td class="right">November 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Bormann &amp; Zundel</td>
-<td class="center">Expires 6 May 2027</td>
+<td class="center">Expires 30 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-ietf-jose-jwp-modular-bbs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-11-02" class="published">2 November 2026</time>
+<time datetime="2026-12-27" class="published">27 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-05-06">6 May 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-30">30 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1095,7 +1095,7 @@ svg {
     Javascript Object Signing and Encryption Working Group mailing list (jose@ietf.org),
     which is archived at <span><a href="https://mailarchive.ietf.org/arch/browse/jose/">https://mailarchive.ietf.org/arch/browse/jose/</a></span>.<a href="#section-note.1-2" class="pilcrow">¶</a></p>
 <p id="section-note.1-3">Source for this draft and an issue tracker can be found at
-    <span><a href="https://github.com/c2bo/draft-bormann-jwp-modular-bbs">https://github.com/c2bo/draft-bormann-jwp-modular-bbs</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
+    <span><a href="https://github.com/ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs">https://github.com/ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs</a></span>.<a href="#section-note.1-3" class="pilcrow">¶</a></p>
 </section>
 <div id="status-of-memo">
 <section id="section-boilerplate.1">
@@ -1116,7 +1116,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 6 May 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 30 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1322,14 +1322,14 @@ svg {
 <ul class="compact">
 <li class="compact" id="section-1-4.1">Uses JSON Web Proofs <span>[<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span> as the serialization/container format for both issuance and presentation, and defines a JSON Proof Algorithm <span>[<a href="#I-D.ietf-jose-json-proof-algorithms" class="cite xref">I-D.ietf-jose-json-proof-algorithms</a>]</span> profile based on Blind BBS Signatures.<a href="#section-1-4.1" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.2">Builds its core proof on <code>CoreProofGen</code> of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.<a href="#section-1-4.2" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.2">Defines a sub-proof container carrying optional sub-proofs, each bound to the core proof via a Pedersen commitment.<a href="#section-1-4.2" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.3">Defines a sub-proof container carrying optional sub-proofs, each bound to the core proof via a Pedersen commitment.<a href="#section-1-4.3" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.3">Optionally binds a credential to a Holder-held device key by encoding that key as messages in the BBS signature vector.<a href="#section-1-4.3" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.4">Optionally binds a credential to a Holder-held device key by encoding that key as messages in the BBS signature vector.<a href="#section-1-4.4" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.4">Uses the Blind BBS Signatures Interface (<code>BlindSign</code>, <code>VerifyBlindSign</code>, <code>BlindProofGen</code>, <code>BlindProofVerify</code>) of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, including its <code>"HASH"</code> and <code>"RAW"</code> message-to-scalar mapping, committed disclosure, and exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.<a href="#section-1-4.4" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="section-1-5">This modular architecture builds on prior work <span>[<a href="#TS14" class="cite xref">TS14</a>]</span> and <span>[<a href="#LSZ25" class="cite xref">LSZ25</a>]</span>, and the credential type model is reused from SD-JWT VC <span>[<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-5">This modular architecture builds on prior work <span>[<a href="#TS14" class="cite xref">TS14</a>]</span> and <span>[<a href="#LSZ25" class="cite xref">LSZ25</a>]</span>, and the credential type and data model is re-used from SD-JWT VC <span>[<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <div class="lang-ascii-art sourcecode" id="section-1-6">
 <pre> +----------------+
  |                | ---------&gt; +----------------+
@@ -1418,18 +1418,18 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-issued-credential">
 <a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-issued-credential" class="section-name selfRef">Issued Credential</a>
         </h3>
-<p id="section-2.1-1">A credential is issued in the Issued Form (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of:<a href="#section-2.1-1" class="pilcrow">¶</a></p>
+<p id="section-2.1-1">A credential is issued in the Issued Form (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of:<a href="#section-2.1-1" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="section-2.1-2.1">An Issuer Header (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.1.1" class="relref">Section 6.1.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) with the contents specified in <a href="#issuer-header" class="auto internal xref">Section 2.2</a>.<a href="#section-2.1-2.1" class="pilcrow">¶</a>
+<li class="compact" id="section-2.1-2.1">An Issuer Header (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.1.1" class="relref">Section 6.1.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) with the contents specified in <a href="#issuer-header" class="auto internal xref">Section 2.2</a>.<a href="#section-2.1-2.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-2.1-2.2">
-            <code>n</code> Issuer Payloads (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.1.2" class="relref">Section 6.1.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>), where <code>n</code> is the length of the BBS message vector (see <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>). The Issuer Payload at position <code>i</code> is the octet string from which the scalar message <code>m_i</code> is derived per <a href="#message-derivation" class="auto internal xref">Section 2.5</a>.<a href="#section-2.1-2.2" class="pilcrow">¶</a>
+            <code>n</code> Issuer Payloads (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.1.2" class="relref">Section 6.1.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>), where <code>n</code> is the length of the BBS message vector (see <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>). The Issuer Payload at position <code>i</code> is the octet string from which the scalar message <code>m_i</code> is derived per <a href="#message-derivation" class="auto internal xref">Section 2.5</a>.<a href="#section-2.1-2.2" class="pilcrow">¶</a>
 </li>
-          <li class="compact" id="section-2.1-2.3">An Issuer Proof (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.1.3" class="relref">Section 6.1.3</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) carrying the BBS signature over <code>header_octets</code> and the message vector <code>(m_0, ..., m_(n-1))</code>.<a href="#section-2.1-2.3" class="pilcrow">¶</a>
+          <li class="compact" id="section-2.1-2.3">An Issuer Proof (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.1.3" class="relref">Section 6.1.3</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) carrying the BBS signature over <code>header_octets</code> and the message vector <code>(m_0, ..., m_(n-1))</code>.<a href="#section-2.1-2.3" class="pilcrow">¶</a>
 </li>
         </ul>
 <p id="section-2.1-3"><code>header_octets</code> is the Issuer Header as transmitted, i.e., the octets obtained by base64url-decoding the Issuer Header component of the Compact Serialization. All parties MUST use those octets as received and MUST NOT alter the header (e.g., re-encode).<a href="#section-2.1-3" class="pilcrow">¶</a></p>
-<p id="section-2.1-4">The Issued Form is serialized using the Compact Serialization (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). CBOR Serialization is (currently) out of scope for this document.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
+<p id="section-2.1-4">The Issued Form is serialized using the Compact Serialization (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). CBOR Serialization is (currently) out of scope for this document.<a href="#section-2.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuer-header">
@@ -1441,12 +1441,12 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <span class="break"></span><dl class="dlCompact dlParallel" id="section-2.2-2">
           <dt id="section-2.2-2.1">
 <code>alg</code> (REQUIRED):</dt>
-          <dd style="margin-left: 1.5em" id="section-2.2-2.2">The Algorithm Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). This profile defines the JPA value <code>BBS-MOD</code> (see <a href="#cipher-suite" class="auto internal xref">Section 5</a>).<a href="#section-2.2-2.2" class="pilcrow">¶</a>
+          <dd style="margin-left: 1.5em" id="section-2.2-2.2">The Algorithm Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). This profile defines the JPA value <code>BBS-MOD</code> (see <a href="#cipher-suite" class="auto internal xref">Section 5</a>).<a href="#section-2.2-2.2" class="pilcrow">¶</a>
 </dd>
           <dd class="break"></dd>
 <dt id="section-2.2-2.3">
 <code>vct</code> (string, REQUIRED):</dt>
-          <dd style="margin-left: 1.5em" id="section-2.2-2.4">The credential type identifier as defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-23#section-2.2.2.1" class="relref">Section 2.2.2.1</a> of [<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-2.2-2.4" class="pilcrow">¶</a>
+          <dd style="margin-left: 1.5em" id="section-2.2-2.4">The credential type identifier as defined in <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-28#section-2.2.2.1" class="relref">Section 2.2.2.1</a> of [<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-2.2-2.4" class="pilcrow">¶</a>
 </dd>
           <dd class="break"></dd>
 <dt id="section-2.2-2.5">
@@ -1551,23 +1551,22 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-message-derivation">
 <a href="#section-2.5" class="section-number selfRef">2.5. </a><a href="#name-message-derivation" class="section-name selfRef">Message Derivation</a>
         </h3>
-<p id="section-2.5-1">For an annotation <code>[i, false]</code> with leaf value <code>v</code>:<a href="#section-2.5-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="compact type-1" id="section-2.5-2">
-<li id="section-2.5-2.1">
-            <code>o</code> is a JSON serialization of <code>v</code> - a single JSON text <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span> encoded in UTF-8 (e.g., <code>"Erika"</code> for a string, <code>true</code> for a boolean) - carried as Issuer Payload <code>i</code>. The Issuer MAY produce any serialization of <code>v</code>, as the payload octets rather than the abstract value are what is mapped to the message scalar. Holders and Verifiers MUST use the received payload octets as-is and MUST NOT re-serialize them.<a href="#section-2.5-2.1" class="pilcrow">¶</a>
+<p id="section-2.5-1">Each slot <code>i</code> yields a Blind BBS message object <code>{flag, value: o}</code>, where <code>o</code> is Issuer Payload <code>i</code> and <code>flag</code> is <code>"HASH"</code> when <code>scalar</code> is <code>false</code>, <code>"RAW"</code> when <code>scalar</code> is <code>true</code>, or as defined by <code>kb</code> for reserved slots <code>[0, N-1]</code>. The Blind BBS Signatures Interface maps these objects to scalars via <code>messages_to_scalars</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) with the <code>api_id</code> of <a href="#cipher-suite" class="auto internal xref">Section 5</a>.<a href="#section-2.5-1" class="pilcrow">¶</a></p>
+<p id="section-2.5-2">For an annotation <code>[i, false]</code> with leaf value <code>v</code>:<a href="#section-2.5-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-2.5-3">
+<li id="section-2.5-3.1">
+            <code>o</code> is a JSON serialization of <code>v</code> - a single JSON text <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span> encoded in UTF-8 (e.g., <code>"Erika"</code> for a string, <code>true</code> for a boolean) - carried as Issuer Payload <code>i</code>. The Issuer MAY produce any serialization of <code>v</code>, as the payload octets rather than the abstract value are what is mapped to the message scalar. Holders and Verifiers MUST use the received payload octets as-is and MUST NOT re-serialize them.<a href="#section-2.5-3.1" class="pilcrow">¶</a>
 </li>
-          <li id="section-2.5-2.2">
-            <code>m_i</code> = <code>hash_to_scalar(o, map_dst)</code>, with <code>map_dst = api_id || "MAP_MSG_TO_SCALAR_AS_HASH_"</code> and <code>api_id</code> the Interface identifier of <a href="#cipher-suite" class="auto internal xref">Section 5</a>. This is the per-message derivation of <code>BBS.messages_to_scalars</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-4.1.2" class="relref">Section 4.1.2</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>).<a href="#section-2.5-2.2" class="pilcrow">¶</a>
+          <li id="section-2.5-3.2">The Blind BBS message object is <code>{flag: "HASH", value: o}</code>, mapped via <code>hash_to_scalar(o, map_dst)</code> with <code>map_dst = api_id || "MAP_MSG_TO_SCALAR_AS_HASH_"</code>.<a href="#section-2.5-3.2" class="pilcrow">¶</a>
 </li>
         </ol>
-<p id="section-2.5-3">Numeric leaves recovered via JSON parsing are subject to JSON number-precision interoperability limits - Issuers SHOULD keep <code>scalar = false</code> number values within the I-JSON <span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span> range.<a href="#section-2.5-3" class="pilcrow">¶</a></p>
-<p id="section-2.5-4">For an annotation <code>[i, true]</code> with leaf value <code>v</code>:<a href="#section-2.5-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="compact type-1" id="section-2.5-5">
-<li id="section-2.5-5.1">
-            <code>o</code> is the canonical decimal octet encoding of <code>v</code> (see <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>), carried as Issuer Payload <code>i</code>.<a href="#section-2.5-5.1" class="pilcrow">¶</a>
+<p id="section-2.5-4">Numeric leaves recovered via JSON parsing are subject to JSON number-precision interoperability limits - Issuers SHOULD keep <code>scalar = false</code> number values within the I-JSON <span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span> range.<a href="#section-2.5-4" class="pilcrow">¶</a></p>
+<p id="section-2.5-5">For an annotation <code>[i, true]</code> with leaf value <code>v</code>:<a href="#section-2.5-5" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="compact type-1" id="section-2.5-6">
+<li id="section-2.5-6.1">
+            <code>o</code> is the octet encoding of <code>v</code> per <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>, carried as Issuer Payload <code>i</code>.<a href="#section-2.5-6.1" class="pilcrow">¶</a>
 </li>
-          <li id="section-2.5-5.2">
-            <code>m_i</code> is the integer denoted by <code>o</code>, interpreted as an element of the BBS scalar field.<a href="#section-2.5-5.2" class="pilcrow">¶</a>
+          <li id="section-2.5-6.2">The Blind BBS message object is <code>{flag: "RAW", value: o}</code>, mapped via <code>OS2IP(o)</code>.<a href="#section-2.5-6.2" class="pilcrow">¶</a>
 </li>
         </ol>
 </section>
@@ -1577,9 +1576,15 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-scalar-encoding">
 <a href="#section-2.6" class="section-number selfRef">2.6. </a><a href="#name-scalar-encoding" class="section-name selfRef">Scalar Encoding</a>
         </h3>
-<p id="section-2.6-1">A leaf with <code>scalar = true</code> MUST be a JSON integer in <code>[0, r - 1]</code>, where <code>r</code> is the order of the BBS scalar field. Implementations MUST reject any other value.<a href="#section-2.6-1" class="pilcrow">¶</a></p>
-<p id="section-2.6-2">The Issuer Payload for such a leaf is the canonical decimal octet encoding of the integer: ASCII digits without sign or leading zeros, with <code>0</code> represented as the single digit <code>0</code>. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of <code>[0, r - 1]</code>.<a href="#section-2.6-2" class="pilcrow">¶</a></p>
-<p id="section-2.6-3">[Editor's Note: The whole scalar = true construction might be solved by the blind bbs draft and be removed from this draft]<a href="#section-2.6-3" class="pilcrow">¶</a></p>
+<p id="section-2.6-1">A leaf with <code>scalar = true</code> MUST be a JSON integer <code>v</code> in <code>[0, r - 1]</code>, where <code>r</code> is the order of the BBS scalar field. Implementations MUST reject any other value.<a href="#section-2.6-1" class="pilcrow">¶</a></p>
+<p id="section-2.6-2">The Issuer Payload <code>o</code> for such a leaf is the minimal non-empty big-endian unsigned integer octet encoding of <code>v</code>:<a href="#section-2.6-2" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="section-2.6-3.1">If <code>v = 0</code>, <code>o</code> is the single zero octet <code>0x00</code>. A zero-length octet string MUST NOT be used, so <code>OS2IP(o)</code> is always applied to a non-empty octet string and the JWP Compact Serialization zero-length payload sentinel (<code>_</code>, <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) is never used for scalar leaves.<a href="#section-2.6-3.1" class="pilcrow">¶</a>
+</li>
+          <li class="compact" id="section-2.6-3.2">If <code>v &gt; 0</code>, <code>o</code> is the shortest big-endian octet string such that <code>OS2IP(o) = v</code>, i.e., with no leading <code>0x00</code> octet (1 to 32 octets for BLS12-381).<a href="#section-2.6-3.2" class="pilcrow">¶</a>
+</li>
+        </ul>
+<p id="section-2.6-4">Receivers MUST reject a <code>scalar = true</code> payload (in an Issued Form or a disclosed Presentation Payload) that is empty, begins with <code>0x00</code> when its length is greater than 1, or satisfies <code>OS2IP(o) &gt;= r</code>. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of <code>[0, r - 1]</code>.<a href="#section-2.6-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="temporal-claims">
@@ -1596,7 +1601,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <a href="#section-2.8" class="section-number selfRef">2.8. </a><a href="#name-device-binding-header" class="section-name selfRef">Device Binding Header</a>
         </h3>
 <p id="section-2.8-1">When present, the <code>kb</code> Header Parameter is a string identifier selecting both the device public key type and its encoding into the BBS message vector. The reserved slots are always indices <code>[0, N-1]</code>, where <code>N</code> depends on the <code>kb</code> value. If <code>kb</code> is not present, no slots are reserved.<a href="#section-2.8-1" class="pilcrow">¶</a></p>
-<p id="section-2.8-2">A <code>kb</code> value and its matching device-binding sub-proof algorithm (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>) share the same algorithm identifier string. Valid <code>kb</code> values are the entries of the Sub-Proof Algorithms registry whose Device Binding field is <code>yes</code> - see <a href="#iana" class="auto internal xref">Section 8</a>. The specification defining such an entry MUST define the number of reserved slots <code>N</code>, the encoding of the device public key into the messages and Issuer Payloads at indices <code>[0, N-1]</code>, any validation the Issuer performs on the key before computing the message vector, and the matching device-binding sub-proof.<a href="#section-2.8-2" class="pilcrow">¶</a></p>
+<p id="section-2.8-2">A <code>kb</code> value and its matching device-binding sub-proof algorithm (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>) share the same algorithm identifier string. Valid <code>kb</code> values are the entries of the Sub-Proof Algorithms registry whose Device Binding field is <code>yes</code> - see <a href="#iana" class="auto internal xref">Section 8</a>. The specification defining such an entry MUST define the number of reserved slots <code>N</code>, the message mapping (<code>"HASH"</code> or <code>"RAW"</code>) and encoding of the device public key into the Issuer Payloads at indices <code>[0, N-1]</code>, any validation the Issuer performs on the key before computing the message vector, and the matching device-binding sub-proof.<a href="#section-2.8-2" class="pilcrow">¶</a></p>
 <p id="section-2.8-3">This document does not define any <code>kb</code> value.<a href="#section-2.8-3" class="pilcrow">¶</a></p>
 <p id="section-2.8-4">[Editor's Note: A device binding based on ECDSA P-256 keys (encoding the affine coordinates as 128-bit limbs and proving possession via a signature on a message derived from <code>presentation_header_octets</code>) is expected to be defined in a companion document.]<a href="#section-2.8-4" class="pilcrow">¶</a></p>
 <p id="section-2.8-5">[Editor's Note: Discuss an alternative design that would allow every claim to point to an array of indices (messages in bbs). This would allow us to get rid of the special kb treatment and instead move the relevant information into normal claims.]<a href="#section-2.8-5" class="pilcrow">¶</a></p>
@@ -1631,7 +1636,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
             <code>scalar = false</code>: the 13 ASCII octets <code>JWP-BBS-DECOY</code> (without quotation marks).<a href="#section-2.10-6.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-2.10-6.2">
-            <code>scalar = true</code>: the canonical decimal octet encoding of <code>m_decoy</code> (see <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>).<a href="#section-2.10-6.2" class="pilcrow">¶</a>
+            <code>scalar = true</code>: the minimal non-empty big-endian octet encoding of <code>m_decoy</code> (see <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>).<a href="#section-2.10-6.2" class="pilcrow">¶</a>
 </li>
         </ul>
 <p id="section-2.10-7">A Verifier detects a disclosed decoy by comparing the disclosed Presentation Payload octets to the fixed decoy octets defined above. The <code>scalar = false</code> decoy octets are deliberately not a valid JSON text, so no payload produced per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> can collide with them. Decoys SHOULD NOT be disclosed unless required by the use case (for example, a proof over all members of a bounded-length array).<a href="#section-2.10-7" class="pilcrow">¶</a></p>
@@ -1649,7 +1654,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-issuer-key-generation">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-issuer-key-generation" class="section-name selfRef">Issuer Key Generation</a>
         </h3>
-<p id="section-3.1-1">The Issuer key pair is a BBS key pair (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-3.4" class="relref">Section 3.4</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>) using the cipher suite of <a href="#cipher-suite" class="auto internal xref">Section 5</a>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-1">The Issuer key pair is a BBS key pair (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-3.4" class="relref">Section 3.4</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>) using the cipher suite of <a href="#cipher-suite" class="auto internal xref">Section 5</a>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="credential-issuance">
@@ -1661,9 +1666,9 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <ol start="1" type="1" class="compact type-1" id="section-3.2-2">
 <li id="section-3.2-2.1">Construct the Issuer Header per <a href="#issuer-header" class="auto internal xref">Section 2.2</a> and <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>.<a href="#section-3.2-2.1" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.2-2.2">Derive the message vector <code>(m_0, ..., m_(n-1))</code> per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> and <a href="#device-binding-header" class="auto internal xref">Section 2.8</a>, filling decoys per <a href="#decoys" class="auto internal xref">Section 2.10</a>.<a href="#section-3.2-2.2" class="pilcrow">¶</a>
+          <li id="section-3.2-2.2">Construct the <code>n</code> Issuer Payloads and corresponding Blind BBS message objects <code>{flag, value}</code> per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> and <a href="#device-binding-header" class="auto internal xref">Section 2.8</a>, filling decoys per <a href="#decoys" class="auto internal xref">Section 2.10</a>.<a href="#section-3.2-2.2" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.2-2.3">Compute the signature with <code>CoreSign</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-3.6.1" class="relref">Section 3.6.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>) over <code>generators = create_generators(n + 1, api_id)</code>, <code>header_octets</code>, and the message vector, with <code>api_id</code> as in <a href="#cipher-suite" class="auto internal xref">Section 5</a>. No messages are Holder-committed at issuance, so the <code>Commit</code>/<code>BlindSign</code> flow of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span> is not used.<a href="#section-3.2-2.3" class="pilcrow">¶</a>
+          <li id="section-3.2-2.3">Compute the signature with <code>BlindSign</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) over <code>SK</code>, <code>PK</code>, <code>header_octets</code>, and <code>messages</code> (omitting the optional <code>commitment_with_proof</code>, since no messages are Holder-committed at issuance), using the cipher suite of <a href="#cipher-suite" class="auto internal xref">Section 5</a>.<a href="#section-3.2-2.3" class="pilcrow">¶</a>
 </li>
           <li id="section-3.2-2.4">Assemble and serialize the Issued Form per <a href="#issued-credential" class="auto internal xref">Section 2.1</a>.<a href="#section-3.2-2.4" class="pilcrow">¶</a>
 </li>
@@ -1678,7 +1683,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 
 </pre><a href="#section-3.2-4" class="pilcrow">¶</a>
 </div>
-<p id="section-3.2-5">Each <code>&lt;m_i&gt;</code> is the base64url-encoded Issuer Payload for index <code>i</code> (e.g., <code>m_1</code> is <code>"Mustermann"</code> including the quotes, <code>m_10</code> is <code>1786000000</code>). For <code>scalar = true</code> leaves the canonical decimal encoding coincides with the JSON serialization of the integer.<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-5">Each <code>&lt;m_i&gt;</code> is the base64url-encoded Issuer Payload for index <code>i</code> (e.g., <code>m_1</code> is the UTF-8 JSON octets <code>"Mustermann"</code> including the quotes, and <code>m_10</code> is the 4-byte big-endian octets <code>0x6a743280</code> representing <code>1786000000</code>).<a href="#section-3.2-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="holder-verification">
@@ -1692,9 +1697,9 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </li>
           <li id="section-3.3-2.2">Validating the <code>cmap</code> object per <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>. Reject on violation.<a href="#section-3.3-2.2" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.3-2.3">Verifying the signature with <code>CoreVerify</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-3.6.2" class="relref">Section 3.6.2</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>) over the same generators, <code>header_octets</code>, and message vector as issuance. Reject on failure.<a href="#section-3.3-2.3" class="pilcrow">¶</a>
+          <li id="section-3.3-2.3">Verifying the signature with <code>VerifyBlindSign</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.2" class="relref">Section 5.2.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) over <code>PK</code>, <code>signature</code>, <code>header_octets</code>, and the <code>n</code> message objects per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> (omitting optional blind-message inputs). Reject on failure.<a href="#section-3.3-2.3" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.3-2.4">For every <code>scalar = true</code> leaf, confirming the corresponding Issuer Payload decodes to an integer in <code>[0, r - 1]</code>.<a href="#section-3.3-2.4" class="pilcrow">¶</a>
+          <li id="section-3.3-2.4">For every <code>scalar = true</code> leaf, confirming the corresponding Issuer Payload conforms to <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>.<a href="#section-3.3-2.4" class="pilcrow">¶</a>
 </li>
           <li id="section-3.3-2.5">For every <code>scalar = false</code> leaf, confirming the corresponding Issuer Payload either is byte-equal to the decoy octets (see <a href="#decoys" class="auto internal xref">Section 2.10</a>) or parses as a single JSON text <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>.<a href="#section-3.3-2.5" class="pilcrow">¶</a>
 </li>
@@ -1715,16 +1720,16 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-presented-form">
 <a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-presented-form" class="section-name selfRef">Presented Form</a>
         </h3>
-<p id="section-4.1-1">A presentation is a Presented Form (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.2" class="relref">Section 6.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of:<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1-1">A presentation is a Presented Form (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.2" class="relref">Section 6.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of:<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="compact type-1" id="section-4.1-2">
 <li id="section-4.1-2.1">A Presentation Header as defined in <a href="#presentation-header" class="auto internal xref">Section 4.2</a>.<a href="#section-4.1-2.1" class="pilcrow">¶</a>
 </li>
           <li id="section-4.1-2.2">The unmodified Issuer Header.<a href="#section-4.1-2.2" class="pilcrow">¶</a>
 </li>
           <li id="section-4.1-2.3">
-            <code>n</code> Presentation Payloads (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.2.2" class="relref">Section 6.2.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>): disclosed positions carry the corresponding Issuer Payload and undisclosed positions are omitted (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.1-2.3" class="pilcrow">¶</a>
+            <code>n</code> Presentation Payloads (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.2.2" class="relref">Section 6.2.2</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>): disclosed positions carry the corresponding Issuer Payload and undisclosed positions are omitted (see <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.1-2.3" class="pilcrow">¶</a>
 </li>
-          <li id="section-4.1-2.4">A Presentation Proof (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-6.2.4" class="relref">Section 6.2.4</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of one or more octet strings. The first octet string is the encoded core proof (see <a href="#core-proof" class="auto internal xref">Section 4.3</a>). Subsequent optional octet strings are UTF-8 JSON-serialized sub-proof objects (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>) and MAY appear in any order. The Compact Serialization base64url-encodes each octet string.<a href="#section-4.1-2.4" class="pilcrow">¶</a>
+          <li id="section-4.1-2.4">A Presentation Proof (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-6.2.4" class="relref">Section 6.2.4</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) consisting of one or more octet strings. The first octet string is the encoded core proof (see <a href="#core-proof" class="auto internal xref">Section 4.3</a>). Subsequent optional octet strings are UTF-8 JSON-serialized sub-proof objects (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>) and MAY appear in any order. The Compact Serialization base64url-encodes each octet string.<a href="#section-4.1-2.4" class="pilcrow">¶</a>
 </li>
         </ol>
 </section>
@@ -1738,17 +1743,17 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <span class="break"></span><dl class="dlCompact dlParallel" id="section-4.2-2">
           <dt id="section-4.2-2.1">
 <code>alg</code> (REQUIRED):</dt>
-          <dd style="margin-left: 1.5em" id="section-4.2-2.2">The Algorithm Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). MUST be identical to the <code>alg</code> value of the Issuer Header.<a href="#section-4.2-2.2" class="pilcrow">¶</a>
+          <dd style="margin-left: 1.5em" id="section-4.2-2.2">The Algorithm Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>). MUST be identical to the <code>alg</code> value of the Issuer Header.<a href="#section-4.2-2.2" class="pilcrow">¶</a>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.2-2.3">
 <code>nonce</code> (string, REQUIRED):</dt>
-          <dd style="margin-left: 1.5em" id="section-4.2-2.4">The Nonce Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-5.2.10" class="relref">Section 5.2.10</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.2-2.4" class="pilcrow">¶</a>
+          <dd style="margin-left: 1.5em" id="section-4.2-2.4">The Nonce Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-5.2.10" class="relref">Section 5.2.10</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.2-2.4" class="pilcrow">¶</a>
 </dd>
           <dd class="break"></dd>
 <dt id="section-4.2-2.5">
 <code>aud</code> (string, REQUIRED):</dt>
-          <dd style="margin-left: 1.5em" id="section-4.2-2.6">The Audience Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14#section-5.2.9" class="relref">Section 5.2.9</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.2-2.6" class="pilcrow">¶</a>
+          <dd style="margin-left: 1.5em" id="section-4.2-2.6">The Audience Header Parameter (<span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-5.2.9" class="relref">Section 5.2.9</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>).<a href="#section-4.2-2.6" class="pilcrow">¶</a>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1761,19 +1766,19 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
         <h3 id="name-core-proof">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-core-proof" class="section-name selfRef">Core Proof</a>
         </h3>
-<p id="section-4.3-1">The Holder builds a per-message disclosure map assigning each index in <code>[0, n-1]</code> one of <code>DISCLOSE</code>, <code>HIDE</code>, or <code>COMMIT</code>:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">The Holder builds <code>issuer_message_disclosures</code>, a length-<code>n</code> vector assigning each index in <code>[0, n-1]</code> one of <code>DISCLOSE</code>, <code>HIDE</code>, or <code>COMMIT</code>:<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <ul class="compact">
 <li class="compact" id="section-4.3-2.1">
-            <code>DISCLOSE</code>: the message is revealed and its value MUST match the corresponding disclosed Presentation Payload.<a href="#section-4.3-2.1" class="pilcrow">¶</a>
+            <code>DISCLOSE</code>: the message is revealed and its Issuer Payload MUST appear as the corresponding present (non-omitted) Presentation Payload.<a href="#section-4.3-2.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-2.2">
-            <code>COMMIT</code>: a fresh Pedersen commitment to the message is carried in the proof. Every index referenced by a sub-proof (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>) MUST be marked <code>COMMIT</code>.<a href="#section-4.3-2.2" class="pilcrow">¶</a>
+            <code>COMMIT</code>: a fresh Pedersen commitment to the message is carried in the core proof. An index MUST be marked <code>COMMIT</code> if and only if it is referenced in <code>input.i</code> of at least one attached sub-proof (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>), and MUST NOT also be <code>DISCLOSE</code> (its Presentation Payload is omitted).<a href="#section-4.3-2.2" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-2.3">
-            <code>HIDE</code>: all other indices in <code>[0, n-1]</code><a href="#section-4.3-2.3" class="pilcrow">¶</a>
+            <code>HIDE</code>: all other indices in <code>[0, n-1]</code> (its Presentation Payload is omitted).<a href="#section-4.3-2.3" class="pilcrow">¶</a>
 </li>
         </ul>
-<p id="section-4.3-3">The Holder generates the core proof by invoking <code>CoreProofGen</code> of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span> with:<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">The Holder generates the core proof by invoking <code>BlindProofGen</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.3" class="relref">Section 5.2.3</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) with:<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 <ul class="compact">
 <li class="compact" id="section-4.3-4.1">
             <code>PK</code>: Issuer public key.<a href="#section-4.3-4.1" class="pilcrow">¶</a>
@@ -1782,30 +1787,31 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
             <code>signature</code>: BBS signature from the Issuer Proof.<a href="#section-4.3-4.2" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-4.3">
-            <code>generators</code>: <code>create_generators(n + 1, api_id)</code> (see <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-4.1.1" class="relref">Section 4.1.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>).<a href="#section-4.3-4.3" class="pilcrow">¶</a>
+            <code>header</code>: <code>header_octets</code>.<a href="#section-4.3-4.3" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-4.4">
-            <code>header</code>: <code>header_octets</code>.<a href="#section-4.3-4.4" class="pilcrow">¶</a>
+            <code>ph</code>: <code>presentation_header_octets</code> (binds <code>nonce</code> and <code>aud</code> into the challenge).<a href="#section-4.3-4.4" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-4.5">
-            <code>ph</code>: <code>presentation_header_octets</code> (binds <code>nonce</code> and <code>aud</code> into the challenge).<a href="#section-4.3-4.5" class="pilcrow">¶</a>
+            <code>issuer_messages</code>: vector of <code>n</code> <code>{flag, value}</code> message objects from the Issued Form.<a href="#section-4.3-4.5" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-4.6">
-            <code>messages</code>: <code>(m_0, ..., m_(n-1))</code>.<a href="#section-4.3-4.6" class="pilcrow">¶</a>
-</li>
-          <li class="compact" id="section-4.3-4.7">
-            <code>disclosed_indexes</code>: indices marked <code>DISCLOSE</code>.<a href="#section-4.3-4.7" class="pilcrow">¶</a>
-</li>
-          <li class="compact" id="section-4.3-4.8">
-            <code>commits_indexes</code>: indices marked <code>COMMIT</code>.<a href="#section-4.3-4.8" class="pilcrow">¶</a>
-</li>
-          <li class="compact" id="section-4.3-4.9">
-            <code>api_id</code>: the cipher suite identifier of <a href="#cipher-suite" class="auto internal xref">Section 5</a>.<a href="#section-4.3-4.9" class="pilcrow">¶</a>
+            <code>issuer_message_disclosures</code>: length-<code>n</code> vector built above.<a href="#section-4.3-4.6" class="pilcrow">¶</a>
 </li>
         </ul>
-<p id="section-4.3-5"><code>CoreProofGen</code> returns <code>(proof, add_zkp_info)</code>. <code>add_zkp_info</code> contains, per committed index, the Pedersen commitment <code>C_i</code> and the blinding scalar <code>s_i</code>. The Holder retains it locally to build sub-proofs and MUST NOT transmit it. Only <code>proof</code> is carried as the first octet string of the Presentation Proof.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+<p id="section-4.3-5">The optional blind-message inputs (<code>blind_messages</code>, <code>blind_message_disclosures</code>, <code>secret_prover_blind</code>) are omitted (defaulting to no blind messages and <code>0</code>). <code>BlindProofGen</code> uses the cipher suite of <a href="#cipher-suite" class="auto internal xref">Section 5</a> and returns <code>[proof, add_zkp_info]</code>, where <code>add_zkp_info</code> contains <code>committed_message_scalars</code> (the committed scalars <code>m_i</code> in ascending index order) and <code>commitment_rands</code> (the corresponding blinding scalars <code>s_i</code>). From these, the Holder knows the openings of each Pedersen commitment <code>C_i = s_i * Y_0 + m_i * Y_1</code> (carried in <code>proof</code>) to build sub-proofs. The Holder retains <code>add_zkp_info</code> locally and MUST NOT transmit it. Only <code>proof</code> is carried as the first octet string of the Presentation Proof.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
 <p id="section-4.3-6">The core proof establishes that the Holder knows a BBS signature under the Issuer's public key on a message vector whose disclosed-index values match the disclosed Presentation Payloads, and that each carried <code>C_i</code> commits to the message at index <code>i</code> of that vector.<a href="#section-4.3-6" class="pilcrow">¶</a></p>
-<p id="section-4.3-7">The Verifier verifies the core proof with <code>CoreProofVerify</code>, passing <code>PK</code>, the core proof, the generators, <code>header_octets</code>, <code>presentation_header_octets</code>, the disclosed scalar messages, and <code>api_id</code>. The disclosed and committed indices are recovered from the proof octets, not passed separately. On success, the Verifier recovers the committed indices and the corresponding <code>C_i</code> from the proof octets which are used in the sub-proof verification (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>).<a href="#section-4.3-7" class="pilcrow">¶</a></p>
+<p id="section-4.3-7">Blind BBS proofs do not encode disclosed or committed indices in <code>proof</code>. To verify the core proof, the Verifier reconstructs <code>message_disclosures</code> (for indices <code>0..n-1</code>) from the Presented Form:<a href="#section-4.3-7" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="section-4.3-8.1">Every index with a present (non-omitted) Presentation Payload is <code>DISCLOSE</code>.<a href="#section-4.3-8.1" class="pilcrow">¶</a>
+</li>
+          <li class="compact" id="section-4.3-8.2">Every index appearing in <code>input.i</code> of any attached sub-proof is <code>COMMIT</code>. If an index is both present and referenced by a sub-proof, the Verifier MUST reject the presentation.<a href="#section-4.3-8.2" class="pilcrow">¶</a>
+</li>
+          <li class="compact" id="section-4.3-8.3">Every remaining index in <code>[0, n-1]</code> is <code>HIDE</code>.<a href="#section-4.3-8.3" class="pilcrow">¶</a>
+</li>
+        </ul>
+<p id="section-4.3-9">The Verifier builds <code>disclosed_messages</code> as the vector of <code>{flag, value}</code> objects for the <code>DISCLOSE</code> indices in ascending index order, and invokes <code>BlindProofVerify</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.4" class="relref">Section 5.2.4</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) with <code>PK</code>, <code>proof</code>, <code>header = header_octets</code>, <code>ph = presentation_header_octets</code>, <code>issuer_known_messages_no = n</code>, <code>disclosed_messages</code>, and <code>message_disclosures</code> (using the <code>api_id</code> of <a href="#cipher-suite" class="auto internal xref">Section 5</a>).<a href="#section-4.3-9" class="pilcrow">¶</a></p>
+<p id="section-4.3-10">On success, let <code>R</code> be the number of <code>DISCLOSE</code> indices, <code>(c_1, ..., c_K)</code> the <code>COMMIT</code> indices in strictly ascending order, and <code>U = (n + 1) - R</code> (accounting for the unused <code>secret_prover_blind = 0</code> slot appended by the Blind BBS Interface). The Verifier obtains the <code>K</code> commitment points carried in <code>proof</code> via <code>octets_to_proof(proof, U, K)</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-6.3.4" class="relref">Section 6.3.4</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>). The points appear in ascending order of committed index: the <code>h</code>-th point is the commitment to the message at index <code>c_h</code>. This document denotes it <code>C_i</code> with <code>i = c_h</code>, i.e., commitments are subscripted by message-vector index, not by position in the proof. These commitments are used in sub-proof verification (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>).<a href="#section-4.3-10" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sub-proofs">
@@ -1834,9 +1840,9 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.4-5">For each sub-proof, the Verifier MUST confirm that every value in <code>i</code> is among the committed indices recovered from the core proof, and MUST then run the algorithm-specific verification routine against the corresponding <code>C_i</code>, <code>input</code>, and <code>proof</code>.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-5">For each sub-proof, every value in <code>i</code> MUST be a valid index in <code>[0, n-1]</code> that is not disclosed (so that it is marked <code>COMMIT</code> during core proof verification per <a href="#core-proof" class="auto internal xref">Section 4.3</a>), and the Verifier MUST then run the algorithm-specific verification routine against the corresponding extracted commitment(s) <code>C_i</code>, <code>input</code>, and <code>proof</code>.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
 <p id="section-4.4-6">Sub-proof freshness is inherited from the core proof: every <code>C_i</code> is randomized per presentation, and the core proof's challenge binds to <code>presentation_header_octets</code>. Sub-proof algorithms that include public material not derived from <code>C_i</code> (for example, a device signature in a device-binding sub-proof) MUST bind that material to the current presentation by other means, such as including <code>presentation_header_octets</code> in the signed message.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
-<p id="section-4.4-7">Sub-proof transcripts use the BBS encoding primitives of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-4.2.4.1" class="relref">Section 4.2.4.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>:<a href="#section-4.4-7" class="pilcrow">¶</a></p>
+<p id="section-4.4-7">Sub-proof transcripts use the BBS encoding primitives of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-4.2.5.1" class="relref">Section 4.2.5.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>:<a href="#section-4.4-7" class="pilcrow">¶</a></p>
 <ul class="compact">
 <li class="compact" id="section-4.4-8.1">BLS12-381 G1 points are serialized in their compressed form (48 octets)<a href="#section-4.4-8.1" class="pilcrow">¶</a>
 </li>
@@ -1872,13 +1878,15 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </li>
           <li id="section-4.5-2.2">Confirming that the Presentation Header <code>alg</code> equals the Issuer Header <code>alg</code>, that <code>nonce</code> matches the value the Verifier supplied for this presentation, and that <code>aud</code> identifies this Verifier.<a href="#section-4.5-2.2" class="pilcrow">¶</a>
 </li>
-          <li id="section-4.5-2.3">Deriving the disclosed message scalars from the disclosed Presentation Payloads per <a href="#message-derivation" class="auto internal xref">Section 2.5</a>. For a <code>scalar = true</code> leaf, the payload MUST be the canonical decimal encoding of an integer in <code>[0, r - 1]</code> (see <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>). Reject otherwise.<a href="#section-4.5-2.3" class="pilcrow">¶</a>
+          <li id="section-4.5-2.3">Parsing all sub-proof JSON objects in the Presentation Proof, confirming valid structure and that every sub-proof carries an <code>alg</code> the Verifier supports. Collecting the union of <code>input.i</code> indices across all sub-proofs; rejecting if any index is outside <code>[0, n-1]</code> or coincides with a present (non-omitted) Presentation Payload.<a href="#section-4.5-2.3" class="pilcrow">¶</a>
 </li>
-          <li id="section-4.5-2.4">Verifying the core proof with <code>CoreProofVerify</code> - see <a href="#core-proof" class="auto internal xref">Section 4.3</a>. Reject on failure. Confirming that the disclosed indices recovered from the proof are exactly the positions of the non-empty Presentation Payloads.<a href="#section-4.5-2.4" class="pilcrow">¶</a>
+          <li id="section-4.5-2.4">For each disclosed (present, non-omitted) Presentation Payload of a <code>scalar = true</code> leaf, confirming it conforms to <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>. Reject otherwise.<a href="#section-4.5-2.4" class="pilcrow">¶</a>
 </li>
-          <li id="section-4.5-2.5">If <code>kb</code> is present in the Issuer Header, confirming that exactly one sub-proof with <code>alg</code> equal to the <code>kb</code> value is present. If <code>kb</code> is absent, confirming that no device-binding sub-proof is present.<a href="#section-4.5-2.5" class="pilcrow">¶</a>
+          <li id="section-4.5-2.5">Verifying the core proof with <code>BlindProofVerify</code> and extracting the commitments <code>C_i</code> per <a href="#core-proof" class="auto internal xref">Section 4.3</a>. Reject on failure.<a href="#section-4.5-2.5" class="pilcrow">¶</a>
 </li>
-          <li id="section-4.5-2.6">Verifying every sub-proof per <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>. Reject if any sub-proof fails to verify or carries an <code>alg</code> the Verifier does not support.<a href="#section-4.5-2.6" class="pilcrow">¶</a>
+          <li id="section-4.5-2.6">If <code>kb</code> is present in the Issuer Header, confirming that exactly one sub-proof with <code>alg</code> equal to the <code>kb</code> value is present. If <code>kb</code> is absent, confirming that no device-binding sub-proof is present.<a href="#section-4.5-2.6" class="pilcrow">¶</a>
+</li>
+          <li id="section-4.5-2.7">Verifying every sub-proof per <a href="#sub-proofs" class="auto internal xref">Section 4.4</a> against the extracted commitments <code>C_i</code>. Reject if any sub-proof fails to verify.<a href="#section-4.5-2.7" class="pilcrow">¶</a>
 </li>
         </ol>
 <p id="section-4.5-3">Whether the disclosed claims and the predicates established by sub-proofs satisfy the Verifier's requirements is an application-level decision and out of scope for this document. After successful verification, the Verifier reconstructs the JSON payload per <a href="#reconstructed-payload" class="auto internal xref">Section 4.7</a>.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
@@ -1964,13 +1972,13 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-identifier" class="section-name selfRef">Identifier</a>
         </h3>
 <p id="section-5.1-1">JPA Algorithm JSON Label: <code>BBS-MOD</code>.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
-<p id="section-5.1-2">Cipher suite identifier (also used as <code>api_id</code> for hash-to-scalar, generator derivation, and sub-proof domain separation):<a href="#section-5.1-2" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">Blind BBS Interface identifier (<code>api_id</code>, per <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2" class="relref">Section 5.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, also used for hash-to-scalar, generator derivation, and sub-proof domain separation):<a href="#section-5.1-2" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-5.1-3">
-<pre>BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_
+<pre>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_BLIND_H2G_HM2S_
 
 </pre><a href="#section-5.1-3" class="pilcrow">¶</a>
 </div>
-<p id="section-5.1-4">The <code>BBS-MOD_</code> prefix separates this profile from both the base BBS JPA (<code>BBS</code> of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-14#section-9.1.2.4" class="relref">Section 9.1.2.4</a> of [<a href="#I-D.ietf-jose-json-proof-algorithms" class="cite xref">I-D.ietf-jose-json-proof-algorithms</a>]</span>) and the base blind BBS Interface (<code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_</code>). This profile invokes the core proof operations of that Interface directly to expose committed-message proofs - see <a href="#core-proof" class="auto internal xref">Section 4.3</a>. It also bypasses hash-to-scalar on a per-message basis under the <code>scalar</code> flag and attaches sub-proofs as described in <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.1-4">This profile uses the standard Blind BBS Signatures Interface directly without modifying its underlying cryptographic operations. It is distinct from the base BBS JPA (<code>BBS</code> of <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-15#section-9.1.2.4" class="relref">Section 9.1.2.4</a> of [<a href="#I-D.ietf-jose-json-proof-algorithms" class="cite xref">I-D.ietf-jose-json-proof-algorithms</a>]</span>), and its <code>"alg": "BBS-MOD"</code> Issuer Header Parameter is bound into <code>domain</code> via <code>header_octets</code>.<a href="#section-5.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="parameters">
@@ -1983,22 +1991,18 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
             <strong>Curve / group</strong>: BLS12-381, G1 subgroup.<a href="#section-5.2-1.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.2">
-            <strong>BBS ciphersuite</strong>: <code>BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_</code> - identical to <code>BLS12-381-SHA-256</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14#section-7.2.2" class="relref">Section 7.2.2</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>, with hash-to-curve SHA-256 SSWU random oracle <span>[<a href="#RFC9380" class="cite xref">RFC9380</a>]</span>) in all parameters except the ciphersuite identifier.<a href="#section-5.2-1.2" class="pilcrow">¶</a>
+            <strong>BBS ciphersuite</strong>: <code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-10" class="relref">Section 10</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>), based on <code>BLS12-381-SHA-256</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-7.3.1" class="relref">Section 7.3.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>, with hash-to-curve SHA-256 SSWU random oracle <span>[<a href="#RFC9380" class="cite xref">RFC9380</a>]</span>) and using compact Sigma proofs instantiated with <code>sigma-proofs_Shake128_BLS12381</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-4" class="relref">Section 4</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>).<a href="#section-5.2-1.2" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.3">
-            <strong>Hash-to-scalar</strong>: as in the underlying BBS ciphersuite, with domain separation derived from <code>api_id</code>.<a href="#section-5.2-1.3" class="pilcrow">¶</a>
+            <strong>Message-to-scalar mapping</strong>: <code>messages_to_scalars</code> of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, with <code>"HASH"</code> (<code>scalar = false</code>) and <code>"RAW"</code> (<code>scalar = true</code>) per-message flags governed by <code>cmap</code> (and <code>kb</code>).<a href="#section-5.2-1.3" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.4">
-            <strong>Core proof operations</strong>: <code>CoreProofGen</code> / <code>CoreProofVerify</code> of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span> invoked directly (not via <code>BlindProofGen</code>), so implementations MUST apply the <code>commits_indexes</code> and <code>disclosed_indexes</code> checks of <code>CoreProofGen</code>.<a href="#section-5.2-1.4" class="pilcrow">¶</a>
+            <strong>Blind BBS Interface operations</strong>: <code>BlindSign</code>, <code>VerifyBlindSign</code>, <code>BlindProofGen</code>, and <code>BlindProofVerify</code> of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2" class="relref">Section 5.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, invoked with optional blind-message inputs omitted (defaulting to no blind messages and <code>secret_prover_blind = 0</code>).<a href="#section-5.2-1.4" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.5">
-            <strong>Pedersen commitment generators</strong>: <code>(G, H) = (Y_1, Y_0)</code> where <code>(Y_0, Y_1) = BBS.create_generators(2, "COM_DIS_" || api_id)</code>. Every committed-index commitment has the form <code>C_i = m_i * G + s_i * H</code> with <code>s_i</code> sampled per presentation by <code>CoreProofGen</code>.<a href="#section-5.2-1.5" class="pilcrow">¶</a>
-</li>
-          <li class="compact" id="section-5.2-1.6">
-            <strong>Per-message hash-to-scalar bypass</strong>: governed by each leaf's <code>scalar</code> flag (see <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>).<a href="#section-5.2-1.6" class="pilcrow">¶</a>
+            <strong>Pedersen commitment generators</strong>: <code>(G, H) = (Y_1, Y_0)</code> where <code>(Y_0, Y_1) = BBS.create_generators(2, "COM_DIS_" || api_id)</code>. Every committed-index commitment has the form <code>C_i = m_i * G + s_i * H</code> (<code>s_i * Y_0 + m_i * Y_1</code> in <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.3.7" class="relref">Section 5.3.7</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) with <code>s_i</code> sampled per presentation by <code>BlindProofGen</code>.<a href="#section-5.2-1.5" class="pilcrow">¶</a>
 </li>
         </ul>
-<p id="section-5.2-2">The <code>api_id</code> above follows the Interface identifier rule of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-05#section-4.2" class="relref">Section 4.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span> - <code>ciphersuite_id || "BLIND_H2G_HM2S_"</code> - applied to the ciphersuite identifier <code>BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_</code>. All BBS operations used by this document are the Blind BBS Interface operations, or the core operations they wrap, which that document parameterizes with this <code>api_id</code>.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2093,7 +2097,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </li>
           <li class="compact" id="section-8.1-2.3">Algorithm CBOR Label: TBD (requested assignment 11)<a href="#section-8.1-2.3" class="pilcrow">¶</a>
 </li>
-          <li class="compact" id="section-8.1-2.4">Algorithm Description: Blind BBS over BLS12-381 with <code>CoreProofGen</code>-based committed-message proofs, the per-message <code>scalar</code> flag, and the sub-proof attachment mechanism of <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>. Cipher suite identifier <code>BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_</code>.<a href="#section-8.1-2.4" class="pilcrow">¶</a>
+          <li class="compact" id="section-8.1-2.4">Algorithm Description: Blind BBS over BLS12-381 using the Blind BBS Signatures Interface (with <code>"HASH"</code>/<code>"RAW"</code> message mapping and committed-disclosure Sigma proofs) and the sub-proof attachment mechanism of <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>. Interface identifier <code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_BLIND_H2G_HM2S_</code>.<a href="#section-8.1-2.4" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-8.1-2.5">Algorithm Usage Location(s): Issued, Presented<a href="#section-8.1-2.5" class="pilcrow">¶</a>
 </li>
@@ -2185,23 +2189,23 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <dl class="references">
 <dt id="I-D.ietf-jose-json-proof-algorithms">[I-D.ietf-jose-json-proof-algorithms]</dt>
         <dd>
-<span class="refAuthor">Jones, M. B.</span>, <span class="refAuthor">Waite, D.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Proof Algorithms"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-proof-algorithms-14</span>, <time datetime="2026-07-20" class="refDate">20 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-14">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-14</a>&gt;</span>. </dd>
+<span class="refAuthor">Jones, M. B.</span>, <span class="refAuthor">Waite, D.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Proof Algorithms"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-proof-algorithms-15</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-15">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-proof-algorithms-15</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-jose-json-web-proof">[I-D.ietf-jose-json-web-proof]</dt>
         <dd>
-<span class="refAuthor">Waite, D.</span>, <span class="refAuthor">Jones, M. B.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Web Proof"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-web-proof-14</span>, <time datetime="2026-07-20" class="refDate">20 July 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-14</a>&gt;</span>. </dd>
+<span class="refAuthor">Waite, D.</span>, <span class="refAuthor">Jones, M. B.</span>, and <span class="refAuthor">J. Miller</span>, <span class="refTitle">"JSON Web Proof"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-jose-json-web-proof-15</span>, <time datetime="2026-11-16" class="refDate">16 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15">https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-oauth-sd-jwt-vc">[I-D.ietf-oauth-sd-jwt-vc]</dt>
         <dd>
-<span class="refAuthor">Terbu, O.</span>, <span class="refAuthor">Fett, D.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-sd-jwt-vc-23</span>, <time datetime="2026-10-31" class="refDate">31 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-23">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-23</a>&gt;</span>. </dd>
+<span class="refAuthor">Terbu, O.</span>, <span class="refAuthor">Fett, D.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-sd-jwt-vc-28</span>, <time datetime="2026-11-30" class="refDate">30 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-28">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-28</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.irtf-cfrg-bbs-blind-signatures">[I-D.irtf-cfrg-bbs-blind-signatures]</dt>
         <dd>
-<span class="refAuthor">Kalos, V.</span> and <span class="refAuthor">G. M. Bernstein</span>, <span class="refTitle">"Blind BBS Signatures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-bbs-blind-signatures-05</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-05">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-05</a>&gt;</span>. </dd>
+<span class="refAuthor">Kalos, V.</span> and <span class="refAuthor">G. M. Bernstein</span>, <span class="refTitle">"Blind BBS Signatures"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-bbs-blind-signatures-07</span>, <time datetime="2026-12-15" class="refDate">15 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.irtf-cfrg-bbs-signatures">[I-D.irtf-cfrg-bbs-signatures]</dt>
         <dd>
-<span class="refAuthor">Looker, T.</span>, <span class="refAuthor">Kalos, V.</span>, <span class="refAuthor">Whitehead, A.</span>, <span class="refAuthor">Lodder, M.</span>, and <span class="refAuthor">G. M. Bernstein</span>, <span class="refTitle">"The BBS Signature Scheme"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-bbs-signatures-14</span>, <time datetime="2026-10-29" class="refDate">29 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-14</a>&gt;</span>. </dd>
+<span class="refAuthor">Looker, T.</span>, <span class="refAuthor">Kalos, V.</span>, <span class="refAuthor">Whitehead, A.</span>, <span class="refAuthor">Lodder, M.</span>, and <span class="refAuthor">G. M. Bernstein</span>, <span class="refTitle">"The BBS Signature Scheme"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-bbs-signatures-16</span>, <time datetime="2026-12-15" class="refDate">15 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
@@ -2274,64 +2278,73 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
       <h2 id="name-document-history">
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<p id="appendix-B-1">-00<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">-01<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="appendix-B-2.1">Initial Working Group version, adopted from draft-bormann-jwp-modular-bbs-03<a href="#appendix-B-2.1" class="pilcrow">¶</a>
+<li class="compact" id="appendix-B-2.1">use the Blind BBS Signatures Interface (<code>BlindSign</code>, <code>VerifyBlindSign</code>, <code>BlindProofGen</code>, <code>BlindProofVerify</code>) instead of the core operations<a href="#appendix-B-2.1" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-2.2">switch to the <code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_</code> ciphersuite and drop the <code>BBS-MOD_</code> identifier prefix<a href="#appendix-B-2.2" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-2.3">replace the decimal scalar encoding with <code>"RAW"</code> messages (minimal big-endian octets)<a href="#appendix-B-2.3" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="appendix-B-3">[[ pre Working Group Adoption: ]]<a href="#appendix-B-3" class="pilcrow">¶</a></p>
-<p id="appendix-B-4">-03<a href="#appendix-B-4" class="pilcrow">¶</a></p>
+<p id="appendix-B-3">-00<a href="#appendix-B-3" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="appendix-B-5.1">editorial fixes<a href="#appendix-B-5.1" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-5.2">Remove the concrete sub-proof constructions - the document now only defines the sub-proof container and its serialization<a href="#appendix-B-5.2" class="pilcrow">¶</a>
+<li class="compact" id="appendix-B-4.1">Initial Working Group version, adopted from draft-bormann-jwp-modular-bbs-03<a href="#appendix-B-4.1" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="appendix-B-6">-02<a href="#appendix-B-6" class="pilcrow">¶</a></p>
+<p id="appendix-B-5">[[ pre Working Group Adoption: ]]<a href="#appendix-B-5" class="pilcrow">¶</a></p>
+<p id="appendix-B-6">-03<a href="#appendix-B-6" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="appendix-B-7.1">rename the <code>claims</code> Header Parameter to <code>cmap</code> to avoid the JPT <code>claims</code> parameter<a href="#appendix-B-7.1" class="pilcrow">¶</a>
+<li class="compact" id="appendix-B-7.1">editorial fixes<a href="#appendix-B-7.1" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-7.2">add <code>alg</code> to the Presentation Header<a href="#appendix-B-7.2" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.3">add more security considerations<a href="#appendix-B-7.3" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.4">align IANA registrations with the registry templates (usage locations, requested CBOR labels)<a href="#appendix-B-7.4" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.5">mandate JSON encoding for <code>scalar = false</code> payloads<a href="#appendix-B-7.5" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.6">require <code>claims</code> validation<a href="#appendix-B-7.6" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.7">add Presentation Verification section<a href="#appendix-B-7.7" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.8">pin issuance signing to <code>CoreSign</code><a href="#appendix-B-7.8" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.9">define <code>kb</code> registration via a Device Binding registry field<a href="#appendix-B-7.9" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.10">define canonical decimal encoding<a href="#appendix-B-7.10" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.11">remove sigma-range construction, trim and reorder sub-proofs<a href="#appendix-B-7.11" class="pilcrow">¶</a>
-</li>
-        <li class="compact" id="appendix-B-7.12">align cipher suite text with latest blind BBS draft<a href="#appendix-B-7.12" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-7.2">Remove the concrete sub-proof constructions - the document now only defines the sub-proof container and its serialization<a href="#appendix-B-7.2" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="appendix-B-8">-01<a href="#appendix-B-8" class="pilcrow">¶</a></p>
+<p id="appendix-B-8">-02<a href="#appendix-B-8" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="appendix-B-9.1">Fix venue note (was showing JOSE, should've been empty)<a href="#appendix-B-9.1" class="pilcrow">¶</a>
+<li class="compact" id="appendix-B-9.1">rename the <code>claims</code> Header Parameter to <code>cmap</code> to avoid the JPT <code>claims</code> parameter<a href="#appendix-B-9.1" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-9.2">Add ASCII Art overview<a href="#appendix-B-9.2" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-9.2">add <code>alg</code> to the Presentation Header<a href="#appendix-B-9.2" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-9.3">some tweaks for sub-proof text<a href="#appendix-B-9.3" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-9.3">add more security considerations<a href="#appendix-B-9.3" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-9.4">update range proof reference to adopted draft-ietf-privacypass-arc-crypto (section moved to 5.4)<a href="#appendix-B-9.4" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-9.4">align IANA registrations with the registry templates (usage locations, requested CBOR labels)<a href="#appendix-B-9.4" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-9.5">add missing generators input to the CoreProofGen and CoreProofVerify descriptions<a href="#appendix-B-9.5" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-9.5">mandate JSON encoding for <code>scalar = false</code> payloads<a href="#appendix-B-9.5" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="appendix-B-9.6">align header parameter registrations with the JWP registry template<a href="#appendix-B-9.6" class="pilcrow">¶</a>
+        <li class="compact" id="appendix-B-9.6">require <code>claims</code> validation<a href="#appendix-B-9.6" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.7">add Presentation Verification section<a href="#appendix-B-9.7" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.8">pin issuance signing to <code>CoreSign</code><a href="#appendix-B-9.8" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.9">define <code>kb</code> registration via a Device Binding registry field<a href="#appendix-B-9.9" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.10">define canonical decimal encoding<a href="#appendix-B-9.10" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.11">remove sigma-range construction, trim and reorder sub-proofs<a href="#appendix-B-9.11" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-9.12">align cipher suite text with latest blind BBS draft<a href="#appendix-B-9.12" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="appendix-B-10">-00<a href="#appendix-B-10" class="pilcrow">¶</a></p>
+<p id="appendix-B-10">-01<a href="#appendix-B-10" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="appendix-B-11.1">Initial Version<a href="#appendix-B-11.1" class="pilcrow">¶</a>
+<li class="compact" id="appendix-B-11.1">Fix venue note (was showing JOSE, should've been empty)<a href="#appendix-B-11.1" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-11.2">Add ASCII Art overview<a href="#appendix-B-11.2" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-11.3">some tweaks for sub-proof text<a href="#appendix-B-11.3" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-11.4">update range proof reference to adopted draft-ietf-privacypass-arc-crypto (section moved to 5.4)<a href="#appendix-B-11.4" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-11.5">add missing generators input to the CoreProofGen and CoreProofVerify descriptions<a href="#appendix-B-11.5" class="pilcrow">¶</a>
+</li>
+        <li class="compact" id="appendix-B-11.6">align header parameter registrations with the JWP registry template<a href="#appendix-B-11.6" class="pilcrow">¶</a>
+</li>
+      </ul>
+<p id="appendix-B-12">-00<a href="#appendix-B-12" class="pilcrow">¶</a></p>
+<ul class="compact">
+<li class="compact" id="appendix-B-13.1">Initial Version<a href="#appendix-B-13.1" class="pilcrow">¶</a>
 </li>
       </ul>
 </section>
