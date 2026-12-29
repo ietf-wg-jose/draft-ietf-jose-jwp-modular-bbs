@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-15T05:44:42.050089+00:00",
+  "timestamp": "2026-12-29T06:37:20.035165+00:00",
   "repo": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
   "labels": [
     {
@@ -370,6 +370,32 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 13,
+      "id": "PR_kwDOSlF_gM8AAAABaqvnnA",
+      "title": "align with bbs blind signatures -07",
+      "url": "https://github.com/ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs/pull/13",
+      "state": "OPEN",
+      "author": "c2bo",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "re-aligns with bbs blind signatures -07:\n\n* use the Blind BBS Signatures Interface (`BlindSign`, `VerifyBlindSign`, `BlindProofGen`, `BlindProofVerify`) instead of the core operations\n* switch to the `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` ciphersuite and drop the `BBS-MOD_` identifier prefix\n* replace the decimal scalar encoding with `\"RAW\"` messages (minimal big-endian octets)\n",
+      "createdAt": "2026-12-27T19:43:40Z",
+      "updatedAt": "2026-12-27T19:43:40Z",
+      "baseRepository": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
+      "baseRefName": "main",
+      "baseRefOid": "0bed2083bdac4b1bbb49bd55aee4a27bbafae552",
+      "headRepository": "ietf-wg-jose/draft-ietf-jose-jwp-modular-bbs",
+      "headRefName": "5-align-with-bbs-blind-signature-07",
+      "headRefOid": "9348e794b63082bb66f03cb69223115e29944fbb",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
