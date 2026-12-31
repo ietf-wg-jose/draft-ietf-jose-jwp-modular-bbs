@@ -5,8 +5,8 @@
 JOSE                                                          C. Bormann
 Internet-Draft                                               SPRIND GmbH
 Intended status: Standards Track                               B. Zundel
-Expires: 30 June 2027                                             Yubico
-                                                        27 December 2026
+Expires: 4 July 2027                                              Yubico
+                                                        31 December 2026
 
 
             BBS and Modular Sub-proofs with JSON Web Proofs
@@ -52,7 +52,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 30 June 2027.
+   This Internet-Draft will expire on 4 July 2027.
 
 Copyright Notice
 
@@ -143,19 +143,19 @@ Table of Contents
       and defines a JSON Proof Algorithm
       [I-D.ietf-jose-json-proof-algorithms] profile based on Blind BBS
       Signatures.
-   *  Defines a sub-proof container carrying optional sub-proofs, each
-      bound to the core proof via a Pedersen commitment.
-   *  Optionally binds a credential to a Holder-held device key by
-      encoding that key as messages in the BBS signature vector.
    *  Uses the Blind BBS Signatures Interface (BlindSign,
       VerifyBlindSign, BlindProofGen, BlindProofVerify) of
       [I-D.irtf-cfrg-bbs-blind-signatures], including its "HASH" and
       "RAW" message-to-scalar mapping, committed disclosure, and
       exposing fresh Pedersen commitments to selected messages as public
       inputs for sub-proofs.
+   *  Defines a sub-proof container carrying optional sub-proofs, each
+      bound to the core proof via a Pedersen commitment.
+   *  Optionally binds a credential to a Holder-held device key by
+      encoding that key as messages in the BBS signature vector.
 
    This modular architecture builds on prior work [TS14] and [LSZ25],
-   and the credential type and data model is re-used from SD-JWT VC
+   and the credential type and data model are reused from SD-JWT VC
    [I-D.ietf-oauth-sd-jwt-vc].
 
     +----------------+
@@ -414,19 +414,27 @@ Table of Contents
    endian unsigned integer octet encoding of v:
 
    *  If v = 0, o is the single zero octet 0x00.  A zero-length octet
-      string MUST NOT be used, so OS2IP(o) is always applied to a non-
-      empty octet string and the JWP Compact Serialization zero-length
-      payload sentinel (_, Section 7.1 of
-      [I-D.ietf-jose-json-web-proof]) is never used for scalar leaves.
+      string MUST NOT be used.
    *  If v > 0, o is the shortest big-endian octet string such that
       OS2IP(o) = v, i.e., with no leading 0x00 octet (1 to 32 octets for
       BLS12-381).
+
+   OS2IP(o) is therefore always applied to a non-empty octet string, and
+   the JWP Compact Serialization zero-length payload sentinel (_,
+   Section 7.1 of [I-D.ietf-jose-json-web-proof]) is never used for
+   scalar leaves.
 
    Receivers MUST reject a scalar = true payload (in an Issued Form or a
    disclosed Presentation Payload) that is empty, begins with 0x00 when
    its length is greater than 1, or satisfies OS2IP(o) >= r.  Future
    extensions MAY define additional scalar encodings provided they
    deterministically map a JSON value to an element of [0, r - 1].
+
+   A scalar = true value can be as large as r - 1 and thus exceed the
+   I-JSON [RFC7493] range.  Issuers SHOULD keep scalar = true values
+   that are expected to be disclosed within that range.  Implementations
+   that reconstruct a disclosed scalar = true leaf (see Section 4.7)
+   MUST NOT silently lose precision when the value lies outside it.
 
 2.7.  Temporal Claims
 
@@ -552,12 +560,12 @@ Table of Contents
 
    1.  Parsing the Issued Form.
    2.  Validating the cmap object per Section 2.3.  Reject on violation.
-   3.  Verifying the signature with VerifyBlindSign (Section 5.2.2 of
+   3.  For every scalar = true leaf, confirming the corresponding Issuer
+       Payload conforms to Section 2.6.
+   4.  Verifying the signature with VerifyBlindSign (Section 5.2.2 of
        [I-D.irtf-cfrg-bbs-blind-signatures]) over PK, signature,
        header_octets, and the n message objects per Section 2.5
        (omitting optional blind-message inputs).  Reject on failure.
-   4.  For every scalar = true leaf, confirming the corresponding Issuer
-       Payload conforms to Section 2.6.
    5.  For every scalar = false leaf, confirming the corresponding
        Issuer Payload either is byte-equal to the decoy octets (see
        Section 2.10) or parses as a single JSON text [RFC8259].
@@ -621,8 +629,8 @@ Table of Contents
       is referenced in input.i of at least one attached sub-proof (see
       Section 4.4), and MUST NOT also be DISCLOSE (its Presentation
       Payload is omitted).
-   *  HIDE: all other indices in [0, n-1] (its Presentation Payload is
-      omitted).
+   *  HIDE: every other index in [0, n-1].  Its Presentation Payload is
+      omitted.
 
    The Holder generates the core proof by invoking BlindProofGen
    (Section 5.2.3 of [I-D.irtf-cfrg-bbs-blind-signatures]) with:
@@ -695,17 +703,18 @@ Table of Contents
       contain i and MAY contain algorithm-specific members.
 
    i is a non-empty array of message-vector indices, each of which MUST
-   be a COMMIT-marked index of the core proof.  Each algorithm fixes the
-   length of i and the role of its entries.
+   be an index in [0, n-1] whose Presentation Payload is omitted.  The
+   indices referenced here are exactly those marked COMMIT in the core
+   proof (see Section 4.3).  Each algorithm fixes the length of i and
+   the role of its entries.
 
    proof (string, REQUIRED):  The base64url [RFC4648] encoding of the
       sub-proof bytes specified by alg.
 
-   For each sub-proof, every value in i MUST be a valid index in [0,
-   n-1] that is not disclosed (so that it is marked COMMIT during core
-   proof verification per Section 4.3), and the Verifier MUST then run
-   the algorithm-specific verification routine against the corresponding
-   extracted commitment(s) C_i, input, and proof.
+   For each sub-proof, the Verifier MUST confirm that every value in i
+   satisfies these constraints, and MUST then run the algorithm-specific
+   verification routine against the corresponding extracted
+   commitment(s) C_i, input, and proof.
 
    Sub-proof freshness is inherited from the core proof: every C_i is
    randomized per presentation, and the core proof's challenge binds to
@@ -878,8 +887,11 @@ Table of Contents
       based on BLS12-381-SHA-256 (Section 7.3.1 of
       [I-D.irtf-cfrg-bbs-signatures], with hash-to-curve SHA-256 SSWU
       random oracle [RFC9380]) and using compact Sigma proofs
+      [I-D.irtf-cfrg-sigma-protocols] made non-interactive with the
+      Fiat-Shamir transformation [I-D.irtf-cfrg-fiat-shamir],
       instantiated with sigma-proofs_Shake128_BLS12381 (Section 4 of
-      [I-D.irtf-cfrg-bbs-blind-signatures]).
+      [I-D.irtf-cfrg-bbs-blind-signatures]).  Implementations therefore
+      need SHAKE128 in addition to SHA-256.
    *  *Message-to-scalar mapping*: messages_to_scalars of Section 6.1 of
       [I-D.irtf-cfrg-bbs-blind-signatures], with "HASH" (scalar = false)
       and "RAW" (scalar = true) per-message flags governed by cmap (and
@@ -1109,6 +1121,19 @@ Table of Contents
    [CT25]     Chairattana-Apirom, R. and S. Tessaro, "On the Concrete
               Security of BBS/BBS+ Signatures", IACR ePrint 2025/1093,
               2025, <https://eprint.iacr.org/2025/1093>.
+
+   [I-D.irtf-cfrg-fiat-shamir]
+              Orrù, M. and C. Yun, "Fiat-Shamir Transformation", Work in
+              Progress, Internet-Draft, draft-irtf-cfrg-fiat-shamir-04,
+              2 November 2026, <https://datatracker.ietf.org/doc/html/
+              draft-irtf-cfrg-fiat-shamir-04>.
+
+   [I-D.irtf-cfrg-sigma-protocols]
+              Orrù, M. and C. Yun, "Sigma Proofs for Linear Relations",
+              Work in Progress, Internet-Draft, draft-irtf-cfrg-sigma-
+              protocols-04, 2 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-
+              sigma-protocols-04>.
 
    [LSZ25]    Lehmann, A., Sidorenko, A., and A. Zacharakis, "Vision: A
               Modular Framework for Anonymous Credential Systems", IACR

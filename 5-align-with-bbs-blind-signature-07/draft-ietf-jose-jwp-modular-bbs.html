@@ -1049,7 +1049,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Bormann &amp; Zundel</td>
-<td class="center">Expires 30 June 2027</td>
+<td class="center">Expires 4 July 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-ietf-jose-jwp-modular-bbs-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-27" class="published">27 December 2026</time>
+<time datetime="2026-12-31" class="published">31 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-30">30 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-07-04">4 July 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1116,7 +1116,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 30 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 4 July 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1322,14 +1322,14 @@ svg {
 <ul class="compact">
 <li class="compact" id="section-1-4.1">Uses JSON Web Proofs <span>[<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span> as the serialization/container format for both issuance and presentation, and defines a JSON Proof Algorithm <span>[<a href="#I-D.ietf-jose-json-proof-algorithms" class="cite xref">I-D.ietf-jose-json-proof-algorithms</a>]</span> profile based on Blind BBS Signatures.<a href="#section-1-4.1" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.2">Defines a sub-proof container carrying optional sub-proofs, each bound to the core proof via a Pedersen commitment.<a href="#section-1-4.2" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.2">Uses the Blind BBS Signatures Interface (<code>BlindSign</code>, <code>VerifyBlindSign</code>, <code>BlindProofGen</code>, <code>BlindProofVerify</code>) of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, including its <code>"HASH"</code> and <code>"RAW"</code> message-to-scalar mapping, committed disclosure, and exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.<a href="#section-1-4.2" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.3">Optionally binds a credential to a Holder-held device key by encoding that key as messages in the BBS signature vector.<a href="#section-1-4.3" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.3">Defines a sub-proof container carrying optional sub-proofs, each bound to the core proof via a Pedersen commitment.<a href="#section-1-4.3" class="pilcrow">¶</a>
 </li>
-        <li class="compact" id="section-1-4.4">Uses the Blind BBS Signatures Interface (<code>BlindSign</code>, <code>VerifyBlindSign</code>, <code>BlindProofGen</code>, <code>BlindProofVerify</code>) of <span>[<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, including its <code>"HASH"</code> and <code>"RAW"</code> message-to-scalar mapping, committed disclosure, and exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.<a href="#section-1-4.4" class="pilcrow">¶</a>
+        <li class="compact" id="section-1-4.4">Optionally binds a credential to a Holder-held device key by encoding that key as messages in the BBS signature vector.<a href="#section-1-4.4" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="section-1-5">This modular architecture builds on prior work <span>[<a href="#TS14" class="cite xref">TS14</a>]</span> and <span>[<a href="#LSZ25" class="cite xref">LSZ25</a>]</span>, and the credential type and data model is re-used from SD-JWT VC <span>[<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-5">This modular architecture builds on prior work <span>[<a href="#TS14" class="cite xref">TS14</a>]</span> and <span>[<a href="#LSZ25" class="cite xref">LSZ25</a>]</span>, and the credential type and data model are reused from SD-JWT VC <span>[<a href="#I-D.ietf-oauth-sd-jwt-vc" class="cite xref">I-D.ietf-oauth-sd-jwt-vc</a>]</span>.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <div class="lang-ascii-art sourcecode" id="section-1-6">
 <pre> +----------------+
  |                | ---------&gt; +----------------+
@@ -1579,12 +1579,14 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <p id="section-2.6-1">A leaf with <code>scalar = true</code> MUST be a JSON integer <code>v</code> in <code>[0, r - 1]</code>, where <code>r</code> is the order of the BBS scalar field. Implementations MUST reject any other value.<a href="#section-2.6-1" class="pilcrow">¶</a></p>
 <p id="section-2.6-2">The Issuer Payload <code>o</code> for such a leaf is the minimal non-empty big-endian unsigned integer octet encoding of <code>v</code>:<a href="#section-2.6-2" class="pilcrow">¶</a></p>
 <ul class="compact">
-<li class="compact" id="section-2.6-3.1">If <code>v = 0</code>, <code>o</code> is the single zero octet <code>0x00</code>. A zero-length octet string MUST NOT be used, so <code>OS2IP(o)</code> is always applied to a non-empty octet string and the JWP Compact Serialization zero-length payload sentinel (<code>_</code>, <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) is never used for scalar leaves.<a href="#section-2.6-3.1" class="pilcrow">¶</a>
+<li class="compact" id="section-2.6-3.1">If <code>v = 0</code>, <code>o</code> is the single zero octet <code>0x00</code>. A zero-length octet string MUST NOT be used.<a href="#section-2.6-3.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-2.6-3.2">If <code>v &gt; 0</code>, <code>o</code> is the shortest big-endian octet string such that <code>OS2IP(o) = v</code>, i.e., with no leading <code>0x00</code> octet (1 to 32 octets for BLS12-381).<a href="#section-2.6-3.2" class="pilcrow">¶</a>
 </li>
         </ul>
-<p id="section-2.6-4">Receivers MUST reject a <code>scalar = true</code> payload (in an Issued Form or a disclosed Presentation Payload) that is empty, begins with <code>0x00</code> when its length is greater than 1, or satisfies <code>OS2IP(o) &gt;= r</code>. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of <code>[0, r - 1]</code>.<a href="#section-2.6-4" class="pilcrow">¶</a></p>
+<p id="section-2.6-4"><code>OS2IP(o)</code> is therefore always applied to a non-empty octet string, and the JWP Compact Serialization zero-length payload sentinel (<code>_</code>, <span><a href="https://datatracker.ietf.org/doc/html/draft-ietf-jose-json-web-proof-15#section-7.1" class="relref">Section 7.1</a> of [<a href="#I-D.ietf-jose-json-web-proof" class="cite xref">I-D.ietf-jose-json-web-proof</a>]</span>) is never used for scalar leaves.<a href="#section-2.6-4" class="pilcrow">¶</a></p>
+<p id="section-2.6-5">Receivers MUST reject a <code>scalar = true</code> payload (in an Issued Form or a disclosed Presentation Payload) that is empty, begins with <code>0x00</code> when its length is greater than 1, or satisfies <code>OS2IP(o) &gt;= r</code>. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of <code>[0, r - 1]</code>.<a href="#section-2.6-5" class="pilcrow">¶</a></p>
+<p id="section-2.6-6">A <code>scalar = true</code> value can be as large as <code>r - 1</code> and thus exceed the I-JSON <span>[<a href="#RFC7493" class="cite xref">RFC7493</a>]</span> range. Issuers SHOULD keep <code>scalar = true</code> values that are expected to be disclosed within that range. Implementations that reconstruct a disclosed <code>scalar = true</code> leaf (see <a href="#reconstructed-payload" class="auto internal xref">Section 4.7</a>) MUST NOT silently lose precision when the value lies outside it.<a href="#section-2.6-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="temporal-claims">
@@ -1697,9 +1699,9 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </li>
           <li id="section-3.3-2.2">Validating the <code>cmap</code> object per <a href="#claims-mapping" class="auto internal xref">Section 2.3</a>. Reject on violation.<a href="#section-3.3-2.2" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.3-2.3">Verifying the signature with <code>VerifyBlindSign</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.2" class="relref">Section 5.2.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) over <code>PK</code>, <code>signature</code>, <code>header_octets</code>, and the <code>n</code> message objects per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> (omitting optional blind-message inputs). Reject on failure.<a href="#section-3.3-2.3" class="pilcrow">¶</a>
+          <li id="section-3.3-2.3">For every <code>scalar = true</code> leaf, confirming the corresponding Issuer Payload conforms to <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>.<a href="#section-3.3-2.3" class="pilcrow">¶</a>
 </li>
-          <li id="section-3.3-2.4">For every <code>scalar = true</code> leaf, confirming the corresponding Issuer Payload conforms to <a href="#scalar-encoding" class="auto internal xref">Section 2.6</a>.<a href="#section-3.3-2.4" class="pilcrow">¶</a>
+          <li id="section-3.3-2.4">Verifying the signature with <code>VerifyBlindSign</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.2" class="relref">Section 5.2.2</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) over <code>PK</code>, <code>signature</code>, <code>header_octets</code>, and the <code>n</code> message objects per <a href="#message-derivation" class="auto internal xref">Section 2.5</a> (omitting optional blind-message inputs). Reject on failure.<a href="#section-3.3-2.4" class="pilcrow">¶</a>
 </li>
           <li id="section-3.3-2.5">For every <code>scalar = false</code> leaf, confirming the corresponding Issuer Payload either is byte-equal to the decoy octets (see <a href="#decoys" class="auto internal xref">Section 2.10</a>) or parses as a single JSON text <span>[<a href="#RFC8259" class="cite xref">RFC8259</a>]</span>.<a href="#section-3.3-2.5" class="pilcrow">¶</a>
 </li>
@@ -1775,7 +1777,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
             <code>COMMIT</code>: a fresh Pedersen commitment to the message is carried in the core proof. An index MUST be marked <code>COMMIT</code> if and only if it is referenced in <code>input.i</code> of at least one attached sub-proof (see <a href="#sub-proofs" class="auto internal xref">Section 4.4</a>), and MUST NOT also be <code>DISCLOSE</code> (its Presentation Payload is omitted).<a href="#section-4.3-2.2" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-4.3-2.3">
-            <code>HIDE</code>: all other indices in <code>[0, n-1]</code> (its Presentation Payload is omitted).<a href="#section-4.3-2.3" class="pilcrow">¶</a>
+            <code>HIDE</code>: every other index in <code>[0, n-1]</code>. Its Presentation Payload is omitted.<a href="#section-4.3-2.3" class="pilcrow">¶</a>
 </li>
         </ul>
 <p id="section-4.3-3">The Holder generates the core proof by invoking <code>BlindProofGen</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-5.2.3" class="relref">Section 5.2.3</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>) with:<a href="#section-4.3-3" class="pilcrow">¶</a></p>
@@ -1832,7 +1834,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.4-3"><code>i</code> is a non-empty array of message-vector indices, each of which MUST be a <code>COMMIT</code>-marked index of the core proof. Each algorithm fixes the length of <code>i</code> and the role of its entries.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
+<p id="section-4.4-3"><code>i</code> is a non-empty array of message-vector indices, each of which MUST be an index in <code>[0, n-1]</code> whose Presentation Payload is omitted. The indices referenced here are exactly those marked <code>COMMIT</code> in the core proof (see <a href="#core-proof" class="auto internal xref">Section 4.3</a>). Each algorithm fixes the length of <code>i</code> and the role of its entries.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlCompact dlParallel" id="section-4.4-4">
           <dt id="section-4.4-4.1">
 <code>proof</code> (string, REQUIRED):</dt>
@@ -1840,7 +1842,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.4-5">For each sub-proof, every value in <code>i</code> MUST be a valid index in <code>[0, n-1]</code> that is not disclosed (so that it is marked <code>COMMIT</code> during core proof verification per <a href="#core-proof" class="auto internal xref">Section 4.3</a>), and the Verifier MUST then run the algorithm-specific verification routine against the corresponding extracted commitment(s) <code>C_i</code>, <code>input</code>, and <code>proof</code>.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+<p id="section-4.4-5">For each sub-proof, the Verifier MUST confirm that every value in <code>i</code> satisfies these constraints, and MUST then run the algorithm-specific verification routine against the corresponding extracted commitment(s) <code>C_i</code>, <code>input</code>, and <code>proof</code>.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
 <p id="section-4.4-6">Sub-proof freshness is inherited from the core proof: every <code>C_i</code> is randomized per presentation, and the core proof's challenge binds to <code>presentation_header_octets</code>. Sub-proof algorithms that include public material not derived from <code>C_i</code> (for example, a device signature in a device-binding sub-proof) MUST bind that material to the current presentation by other means, such as including <code>presentation_header_octets</code> in the signed message.<a href="#section-4.4-6" class="pilcrow">¶</a></p>
 <p id="section-4.4-7">Sub-proof transcripts use the BBS encoding primitives of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-4.2.5.1" class="relref">Section 4.2.5.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>:<a href="#section-4.4-7" class="pilcrow">¶</a></p>
 <ul class="compact">
@@ -1991,7 +1993,7 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
             <strong>Curve / group</strong>: BLS12-381, G1 subgroup.<a href="#section-5.2-1.1" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.2">
-            <strong>BBS ciphersuite</strong>: <code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-10" class="relref">Section 10</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>), based on <code>BLS12-381-SHA-256</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-7.3.1" class="relref">Section 7.3.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>, with hash-to-curve SHA-256 SSWU random oracle <span>[<a href="#RFC9380" class="cite xref">RFC9380</a>]</span>) and using compact Sigma proofs instantiated with <code>sigma-proofs_Shake128_BLS12381</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-4" class="relref">Section 4</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>).<a href="#section-5.2-1.2" class="pilcrow">¶</a>
+            <strong>BBS ciphersuite</strong>: <code>BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-10" class="relref">Section 10</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>), based on <code>BLS12-381-SHA-256</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16#section-7.3.1" class="relref">Section 7.3.1</a> of [<a href="#I-D.irtf-cfrg-bbs-signatures" class="cite xref">I-D.irtf-cfrg-bbs-signatures</a>]</span>, with hash-to-curve SHA-256 SSWU random oracle <span>[<a href="#RFC9380" class="cite xref">RFC9380</a>]</span>) and using compact Sigma proofs <span>[<a href="#I-D.irtf-cfrg-sigma-protocols" class="cite xref">I-D.irtf-cfrg-sigma-protocols</a>]</span> made non-interactive with the Fiat-Shamir transformation <span>[<a href="#I-D.irtf-cfrg-fiat-shamir" class="cite xref">I-D.irtf-cfrg-fiat-shamir</a>]</span>, instantiated with <code>sigma-proofs_Shake128_BLS12381</code> (<span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-4" class="relref">Section 4</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>). Implementations therefore need SHAKE128 in addition to SHA-256.<a href="#section-5.2-1.2" class="pilcrow">¶</a>
 </li>
           <li class="compact" id="section-5.2-1.3">
             <strong>Message-to-scalar mapping</strong>: <code>messages_to_scalars</code> of <span><a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-blind-signatures-07#section-6.1" class="relref">Section 6.1</a> of [<a href="#I-D.irtf-cfrg-bbs-blind-signatures" class="cite xref">I-D.irtf-cfrg-bbs-blind-signatures</a>]</span>, with <code>"HASH"</code> (<code>scalar = false</code>) and <code>"RAW"</code> (<code>scalar = true</code>) per-message flags governed by <code>cmap</code> (and <code>kb</code>).<a href="#section-5.2-1.3" class="pilcrow">¶</a>
@@ -2245,6 +2247,14 @@ when, and only when, they appear in all capitals, as shown here.<a href="#sectio
 <dt id="CT25">[CT25]</dt>
         <dd>
 <span class="refAuthor">Chairattana-Apirom, R.</span> and <span class="refAuthor">S. Tessaro</span>, <span class="refTitle">"On the Concrete Security of BBS/BBS+ Signatures"</span>, <span class="seriesInfo">IACR ePrint 2025/1093</span>, <time datetime="2025" class="refDate">2025</time>, <span>&lt;<a href="https://eprint.iacr.org/2025/1093">https://eprint.iacr.org/2025/1093</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.irtf-cfrg-fiat-shamir">[I-D.irtf-cfrg-fiat-shamir]</dt>
+        <dd>
+<span class="refAuthor">Orrù, M.</span> and <span class="refAuthor">C. Yun</span>, <span class="refTitle">"Fiat-Shamir Transformation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-fiat-shamir-04</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-fiat-shamir-04">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-fiat-shamir-04</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.irtf-cfrg-sigma-protocols">[I-D.irtf-cfrg-sigma-protocols]</dt>
+        <dd>
+<span class="refAuthor">Orrù, M.</span> and <span class="refAuthor">C. Yun</span>, <span class="refTitle">"Sigma Proofs for Linear Relations"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-irtf-cfrg-sigma-protocols-04</span>, <time datetime="2026-11-02" class="refDate">2 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-sigma-protocols-04">https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-sigma-protocols-04</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="LSZ25">[LSZ25]</dt>
         <dd>
