@@ -46,11 +46,11 @@ The Blind BBS Signatures extension [@!I-D.irtf-cfrg-bbs-blind-signatures] adds P
 Building on those core building blocks, this document defines a digital credential format that:
 
 - Uses JSON Web Proofs [@!I-D.ietf-jose-json-web-proof] as the serialization/container format for both issuance and presentation, and defines a JSON Proof Algorithm [@!I-D.ietf-jose-json-proof-algorithms] profile based on Blind BBS Signatures.
-- Builds its core proof on `CoreProofGen` of [@!I-D.irtf-cfrg-bbs-blind-signatures], exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.
+- Uses the Blind BBS Signatures Interface (`BlindSign`, `VerifyBlindSign`, `BlindProofGen`, `BlindProofVerify`) of [@!I-D.irtf-cfrg-bbs-blind-signatures], including its `"HASH"` and `"RAW"` message-to-scalar mapping, committed disclosure, and exposing fresh Pedersen commitments to selected messages as public inputs for sub-proofs.
 - Defines a sub-proof container carrying optional sub-proofs, each bound to the core proof via a Pedersen commitment.
 - Optionally binds a credential to a Holder-held device key by encoding that key as messages in the BBS signature vector.
 
-This modular architecture builds on prior work [@?TS14] and [@?LSZ25], and the credential type model is reused from SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc].
+This modular architecture builds on prior work [@?TS14] and [@?LSZ25], and the credential type and data model are reused from SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc].
 
 ~~~ ascii-art
  +----------------+
@@ -216,25 +216,34 @@ A real deployment would define a structural layout covering all optional attribu
 
 ## Message Derivation {#message-derivation}
 
+Each slot `i` yields a Blind BBS message object `{flag, value: o}`, where `o` is Issuer Payload `i` and `flag` is `"HASH"` when `scalar` is `false`, `"RAW"` when `scalar` is `true`, or as defined by `kb` for reserved slots `[0, N-1]`. The Blind BBS Signatures Interface maps these objects to scalars via `messages_to_scalars` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.1]) with the `api_id` of (#cipher-suite).
+
 For an annotation `[i, false]` with leaf value `v`:
 
 1. `o` is a JSON serialization of `v` - a single JSON text [@!RFC8259] encoded in UTF-8 (e.g., `"Erika"` for a string, `true` for a boolean) - carried as Issuer Payload `i`. The Issuer MAY produce any serialization of `v`, as the payload octets rather than the abstract value are what is mapped to the message scalar. Holders and Verifiers MUST use the received payload octets as-is and MUST NOT re-serialize them.
-1. `m_i` = `hash_to_scalar(o, map_dst)`, with `map_dst = api_id || "MAP_MSG_TO_SCALAR_AS_HASH_"` and `api_id` the Interface identifier of (#cipher-suite). This is the per-message derivation of `BBS.messages_to_scalars` ([@!I-D.irtf-cfrg-bbs-signatures, section 4.1.2]).
+1. The Blind BBS message object is `{flag: "HASH", value: o}`, mapped via `hash_to_scalar(o, map_dst)` with `map_dst = api_id || "MAP_MSG_TO_SCALAR_AS_HASH_"`.
 
 Numeric leaves recovered via JSON parsing are subject to JSON number-precision interoperability limits - Issuers SHOULD keep `scalar = false` number values within the I-JSON [@?RFC7493] range.
 
 For an annotation `[i, true]` with leaf value `v`:
 
-1. `o` is the canonical decimal octet encoding of `v` (see (#scalar-encoding)), carried as Issuer Payload `i`.
-1. `m_i` is the integer denoted by `o`, interpreted as an element of the BBS scalar field.
+1. `o` is the octet encoding of `v` per (#scalar-encoding), carried as Issuer Payload `i`.
+1. The Blind BBS message object is `{flag: "RAW", value: o}`, mapped via `OS2IP(o)`.
 
 ## Scalar Encoding {#scalar-encoding}
 
-A leaf with `scalar = true` MUST be a JSON integer in `[0, r - 1]`, where `r` is the order of the BBS scalar field. Implementations MUST reject any other value.
+A leaf with `scalar = true` MUST be a JSON integer `v` in `[0, r - 1]`, where `r` is the order of the BBS scalar field. Implementations MUST reject any other value.
 
-The Issuer Payload for such a leaf is the canonical decimal octet encoding of the integer: ASCII digits without sign or leading zeros, with `0` represented as the single digit `0`. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of `[0, r - 1]`.
+The Issuer Payload `o` for such a leaf is the minimal non-empty big-endian unsigned integer octet encoding of `v`:
 
-\[Editor's Note: The whole scalar = true construction might be solved by the blind bbs draft and be removed from this draft]
+- If `v = 0`, `o` is the single zero octet `0x00`. A zero-length octet string MUST NOT be used.
+- If `v > 0`, `o` is the shortest big-endian octet string such that `OS2IP(o) = v`, i.e., with no leading `0x00` octet (1 to 32 octets for BLS12-381).
+
+`OS2IP(o)` is therefore always applied to a non-empty octet string, and the JWP Compact Serialization zero-length payload sentinel (`_`, [@!I-D.ietf-jose-json-web-proof, section 7.1]) is never used for scalar leaves.
+
+Receivers MUST reject a `scalar = true` payload (in an Issued Form or a disclosed Presentation Payload) that is empty, begins with `0x00` when its length is greater than 1, or satisfies `OS2IP(o) >= r`. Future extensions MAY define additional scalar encodings provided they deterministically map a JSON value to an element of `[0, r - 1]`.
+
+A `scalar = true` value can be as large as `r - 1` and thus exceed the I-JSON [@?RFC7493] range. Issuers SHOULD keep `scalar = true` values that are expected to be disclosed within that range. Implementations that reconstruct a disclosed `scalar = true` leaf (see (#reconstructed-payload)) MUST NOT silently lose precision when the value lies outside it.
 
 ## Temporal Claims {#temporal-claims}
 
@@ -244,7 +253,7 @@ The JWT temporal claims `exp`, `nbf`, and `iat` ([@!RFC7519, section 4.1]), when
 
 When present, the `kb` Header Parameter is a string identifier selecting both the device public key type and its encoding into the BBS message vector. The reserved slots are always indices `[0, N-1]`, where `N` depends on the `kb` value. If `kb` is not present, no slots are reserved.
 
-A `kb` value and its matching device-binding sub-proof algorithm (see (#sub-proofs)) share the same algorithm identifier string. Valid `kb` values are the entries of the Sub-Proof Algorithms registry whose Device Binding field is `yes` - see (#iana). The specification defining such an entry MUST define the number of reserved slots `N`, the encoding of the device public key into the messages and Issuer Payloads at indices `[0, N-1]`, any validation the Issuer performs on the key before computing the message vector, and the matching device-binding sub-proof.
+A `kb` value and its matching device-binding sub-proof algorithm (see (#sub-proofs)) share the same algorithm identifier string. Valid `kb` values are the entries of the Sub-Proof Algorithms registry whose Device Binding field is `yes` - see (#iana). The specification defining such an entry MUST define the number of reserved slots `N`, the message mapping (`"HASH"` or `"RAW"`) and encoding of the device public key into the Issuer Payloads at indices `[0, N-1]`, any validation the Issuer performs on the key before computing the message vector, and the matching device-binding sub-proof.
 
 This document does not define any `kb` value.
 
@@ -275,7 +284,7 @@ with `hash_to_scalar` and `map_dst` as defined in (#message-derivation), and `"J
 The Issuer Payload for a decoy slot depends on the slot's `scalar` flag:
 
 - `scalar = false`: the 13 ASCII octets `JWP-BBS-DECOY` (without quotation marks).
-- `scalar = true`: the canonical decimal octet encoding of `m_decoy` (see (#scalar-encoding)).
+- `scalar = true`: the minimal non-empty big-endian octet encoding of `m_decoy` (see (#scalar-encoding)).
 
 A Verifier detects a disclosed decoy by comparing the disclosed Presentation Payload octets to the fixed decoy octets defined above. The `scalar = false` decoy octets are deliberately not a valid JSON text, so no payload produced per (#message-derivation) can collide with them. Decoys SHOULD NOT be disclosed unless required by the use case (for example, a proof over all members of a bounded-length array).
 
@@ -290,8 +299,8 @@ The Issuer key pair is a BBS key pair ([@!I-D.irtf-cfrg-bbs-signatures, section 
 To issue a credential, the Issuer performs the following steps:
 
 1. Construct the Issuer Header per (#issuer-header) and (#claims-mapping).
-1. Derive the message vector `(m_0, ..., m_(n-1))` per (#message-derivation) and (#device-binding-header), filling decoys per (#decoys).
-1. Compute the signature with `CoreSign` ([@!I-D.irtf-cfrg-bbs-signatures, section 3.6.1]) over `generators = create_generators(n + 1, api_id)`, `header_octets`, and the message vector, with `api_id` as in (#cipher-suite). No messages are Holder-committed at issuance, so the `Commit`/`BlindSign` flow of [@!I-D.irtf-cfrg-bbs-blind-signatures] is not used.
+1. Construct the `n` Issuer Payloads and corresponding Blind BBS message objects `{flag, value}` per (#message-derivation) and (#device-binding-header), filling decoys per (#decoys).
+1. Compute the signature with `BlindSign` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2.1]) over `SK`, `PK`, `header_octets`, and `messages` (omitting the optional `commitment_with_proof`, since no messages are Holder-committed at issuance), using the cipher suite of (#cipher-suite).
 1. Assemble and serialize the Issued Form per (#issued-credential).
 
 A non-normative example of the Compact Serialization:
@@ -304,7 +313,7 @@ A non-normative example of the Compact Serialization:
 <base64url(BBS signature)>
 ~~~
 
-Each `<m_i>` is the base64url-encoded Issuer Payload for index `i` (e.g., `m_1` is `"Mustermann"` including the quotes, `m_10` is `1786000000`). For `scalar = true` leaves the canonical decimal encoding coincides with the JSON serialization of the integer.
+Each `<m_i>` is the base64url-encoded Issuer Payload for index `i` (e.g., `m_1` is the UTF-8 JSON octets `"Mustermann"` including the quotes, and `m_10` is the 4-byte big-endian octets `0x6a743280` representing `1786000000`).
 
 ## Holder Verification
 
@@ -312,8 +321,8 @@ The Holder verifies an issued credential by:
 
 1. Parsing the Issued Form.
 1. Validating the `cmap` object per (#claims-mapping). Reject on violation.
-1. Verifying the signature with `CoreVerify` ([@!I-D.irtf-cfrg-bbs-signatures, section 3.6.2]) over the same generators, `header_octets`, and message vector as issuance. Reject on failure.
-1. For every `scalar = true` leaf, confirming the corresponding Issuer Payload decodes to an integer in `[0, r - 1]`.
+1. For every `scalar = true` leaf, confirming the corresponding Issuer Payload conforms to (#scalar-encoding).
+1. Verifying the signature with `VerifyBlindSign` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2.2]) over `PK`, `signature`, `header_octets`, and the `n` message objects per (#message-derivation) (omitting optional blind-message inputs). Reject on failure.
 1. For every `scalar = false` leaf, confirming the corresponding Issuer Payload either is byte-equal to the decoy octets (see (#decoys)) or parses as a single JSON text [@!RFC8259].
 1. If `kb` is present, confirming that the device public key decoded from the reserved slots per the `kb` definition matches the Holder's device public key.
 
@@ -347,29 +356,34 @@ Additional Header Parameters MAY be present, but their use is out of scope for t
 
 ## Core Proof {#core-proof}
 
-The Holder builds a per-message disclosure map assigning each index in `[0, n-1]` one of `DISCLOSE`, `HIDE`, or `COMMIT`:
+The Holder builds `issuer_message_disclosures`, a length-`n` vector assigning each index in `[0, n-1]` one of `DISCLOSE`, `HIDE`, or `COMMIT`:
 
-- `DISCLOSE`: the message is revealed and its value MUST match the corresponding disclosed Presentation Payload.
-- `COMMIT`: a fresh Pedersen commitment to the message is carried in the proof. Every index referenced by a sub-proof (see (#sub-proofs)) MUST be marked `COMMIT`.
-- `HIDE`: all other indices in `[0, n-1]`
+- `DISCLOSE`: the message is revealed and its Issuer Payload MUST appear as the corresponding present (non-omitted) Presentation Payload.
+- `COMMIT`: a fresh Pedersen commitment to the message is carried in the core proof. An index MUST be marked `COMMIT` if and only if it is referenced in `input.i` of at least one attached sub-proof (see (#sub-proofs)), and MUST NOT also be `DISCLOSE` (its Presentation Payload is omitted).
+- `HIDE`: every other index in `[0, n-1]`. Its Presentation Payload is omitted.
 
-The Holder generates the core proof by invoking `CoreProofGen` of [@!I-D.irtf-cfrg-bbs-blind-signatures] with:
+The Holder generates the core proof by invoking `BlindProofGen` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2.3]) with:
 
 - `PK`: Issuer public key.
 - `signature`: BBS signature from the Issuer Proof.
-- `generators`: `create_generators(n + 1, api_id)` (see [@!I-D.irtf-cfrg-bbs-signatures, section 4.1.1]).
 - `header`: `header_octets`.
 - `ph`: `presentation_header_octets` (binds `nonce` and `aud` into the challenge).
-- `messages`: `(m_0, ..., m_(n-1))`.
-- `disclosed_indexes`: indices marked `DISCLOSE`.
-- `commits_indexes`: indices marked `COMMIT`.
-- `api_id`: the cipher suite identifier of (#cipher-suite).
+- `issuer_messages`: vector of `n` `{flag, value}` message objects from the Issued Form.
+- `issuer_message_disclosures`: length-`n` vector built above.
 
-`CoreProofGen` returns `(proof, add_zkp_info)`. `add_zkp_info` contains, per committed index, the Pedersen commitment `C_i` and the blinding scalar `s_i`. The Holder retains it locally to build sub-proofs and MUST NOT transmit it. Only `proof` is carried as the first octet string of the Presentation Proof.
+The optional blind-message inputs (`blind_messages`, `blind_message_disclosures`, `secret_prover_blind`) are omitted (defaulting to no blind messages and `0`). `BlindProofGen` uses the cipher suite of (#cipher-suite) and returns `[proof, add_zkp_info]`, where `add_zkp_info` contains `committed_message_scalars` (the committed scalars `m_i` in ascending index order) and `commitment_rands` (the corresponding blinding scalars `s_i`). From these, the Holder knows the openings of each Pedersen commitment `C_i = s_i * Y_0 + m_i * Y_1` (carried in `proof`) to build sub-proofs. The Holder retains `add_zkp_info` locally and MUST NOT transmit it. Only `proof` is carried as the first octet string of the Presentation Proof.
 
 The core proof establishes that the Holder knows a BBS signature under the Issuer's public key on a message vector whose disclosed-index values match the disclosed Presentation Payloads, and that each carried `C_i` commits to the message at index `i` of that vector.
 
-The Verifier verifies the core proof with `CoreProofVerify`, passing `PK`, the core proof, the generators, `header_octets`, `presentation_header_octets`, the disclosed scalar messages, and `api_id`. The disclosed and committed indices are recovered from the proof octets, not passed separately. On success, the Verifier recovers the committed indices and the corresponding `C_i` from the proof octets which are used in the sub-proof verification (see (#sub-proofs)).
+Blind BBS proofs do not encode disclosed or committed indices in `proof`. To verify the core proof, the Verifier reconstructs `message_disclosures` (for indices `0..n-1`) from the Presented Form:
+
+- Every index with a present (non-omitted) Presentation Payload is `DISCLOSE`.
+- Every index appearing in `input.i` of any attached sub-proof is `COMMIT`. If an index is both present and referenced by a sub-proof, the Verifier MUST reject the presentation.
+- Every remaining index in `[0, n-1]` is `HIDE`.
+
+The Verifier builds `disclosed_messages` as the vector of `{flag, value}` objects for the `DISCLOSE` indices in ascending index order, and invokes `BlindProofVerify` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2.4]) with `PK`, `proof`, `header = header_octets`, `ph = presentation_header_octets`, `issuer_known_messages_no = n`, `disclosed_messages`, and `message_disclosures` (using the `api_id` of (#cipher-suite)).
+
+On success, let `R` be the number of `DISCLOSE` indices, `(c_1, ..., c_K)` the `COMMIT` indices in strictly ascending order, and `U = (n + 1) - R` (accounting for the unused `secret_prover_blind = 0` slot appended by the Blind BBS Interface). The Verifier obtains the `K` commitment points carried in `proof` via `octets_to_proof(proof, U, K)` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.3.4]). The points appear in ascending order of committed index: the `h`-th point is the commitment to the message at index `c_h`. This document denotes it `C_i` with `i = c_h`, i.e., commitments are subscripted by message-vector index, not by position in the proof. These commitments are used in sub-proof verification (see (#sub-proofs)).
 
 ## Sub-Proofs {#sub-proofs}
 
@@ -381,16 +395,16 @@ A sub-proof is a JSON object carried as an additional octet string of the Presen
 `input` (JSON object, REQUIRED):
 : Public inputs to the sub-proof. MUST contain `i` and MAY contain algorithm-specific members.
 
-  `i` is a non-empty array of message-vector indices, each of which MUST be a `COMMIT`-marked index of the core proof. Each algorithm fixes the length of `i` and the role of its entries.
+  `i` is a non-empty array of message-vector indices, each of which MUST be an index in `[0, n-1]` whose Presentation Payload is omitted. The indices referenced here are exactly those marked `COMMIT` in the core proof (see (#core-proof)). Each algorithm fixes the length of `i` and the role of its entries.
 
 `proof` (string, REQUIRED):
 : The base64url [@!RFC4648] encoding of the sub-proof bytes specified by `alg`.
 
-For each sub-proof, the Verifier MUST confirm that every value in `i` is among the committed indices recovered from the core proof, and MUST then run the algorithm-specific verification routine against the corresponding `C_i`, `input`, and `proof`.
+For each sub-proof, the Verifier MUST confirm that every value in `i` satisfies these constraints, and MUST then run the algorithm-specific verification routine against the corresponding extracted commitment(s) `C_i`, `input`, and `proof`.
 
 Sub-proof freshness is inherited from the core proof: every `C_i` is randomized per presentation, and the core proof's challenge binds to `presentation_header_octets`. Sub-proof algorithms that include public material not derived from `C_i` (for example, a device signature in a device-binding sub-proof) MUST bind that material to the current presentation by other means, such as including `presentation_header_octets` in the signed message.
 
-Sub-proof transcripts use the BBS encoding primitives of [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.4.1]:
+Sub-proof transcripts use the BBS encoding primitives of [@!I-D.irtf-cfrg-bbs-signatures, section 4.2.5.1]:
 
 - BLS12-381 G1 points are serialized in their compressed form (48 octets)
 - scalars as 32-octet big-endian integers
@@ -412,10 +426,11 @@ The Verifier verifies a presentation by:
 
 1. Parsing the Presented Form and validating the `cmap` object of the Issuer Header per (#claims-mapping). Reject on violation.
 1. Confirming that the Presentation Header `alg` equals the Issuer Header `alg`, that `nonce` matches the value the Verifier supplied for this presentation, and that `aud` identifies this Verifier.
-1. Deriving the disclosed message scalars from the disclosed Presentation Payloads per (#message-derivation). For a `scalar = true` leaf, the payload MUST be the canonical decimal encoding of an integer in `[0, r - 1]` (see (#scalar-encoding)). Reject otherwise.
-1. Verifying the core proof with `CoreProofVerify` - see (#core-proof). Reject on failure. Confirming that the disclosed indices recovered from the proof are exactly the positions of the non-empty Presentation Payloads.
+1. Parsing all sub-proof JSON objects in the Presentation Proof, confirming valid structure and that every sub-proof carries an `alg` the Verifier supports. Collecting the union of `input.i` indices across all sub-proofs; rejecting if any index is outside `[0, n-1]` or coincides with a present (non-omitted) Presentation Payload.
+1. For each disclosed (present, non-omitted) Presentation Payload of a `scalar = true` leaf, confirming it conforms to (#scalar-encoding). Reject otherwise.
+1. Verifying the core proof with `BlindProofVerify` and extracting the commitments `C_i` per (#core-proof). Reject on failure.
 1. If `kb` is present in the Issuer Header, confirming that exactly one sub-proof with `alg` equal to the `kb` value is present. If `kb` is absent, confirming that no device-binding sub-proof is present.
-1. Verifying every sub-proof per (#sub-proofs). Reject if any sub-proof fails to verify or carries an `alg` the Verifier does not support.
+1. Verifying every sub-proof per (#sub-proofs) against the extracted commitments `C_i`. Reject if any sub-proof fails to verify.
 
 Whether the disclosed claims and the predicates established by sub-proofs satisfy the Verifier's requirements is an application-level decision and out of scope for this document. After successful verification, the Verifier reconstructs the JSON payload per (#reconstructed-payload).
 
@@ -482,24 +497,21 @@ This profile fixes exactly one cipher suite, so that `alg` does not vary across 
 
 JPA Algorithm JSON Label: `BBS-MOD`.
 
-Cipher suite identifier (also used as `api_id` for hash-to-scalar, generator derivation, and sub-proof domain separation):
+Blind BBS Interface identifier (`api_id`, per [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2], also used for hash-to-scalar, generator derivation, and sub-proof domain separation):
 
 ~~~
-BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_
+BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_BLIND_H2G_HM2S_
 ~~~
 
-The `BBS-MOD_` prefix separates this profile from both the base BBS JPA (`BBS` of [@!I-D.ietf-jose-json-proof-algorithms, section 9.1.2.4]) and the base blind BBS Interface (`BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_`). This profile invokes the core proof operations of that Interface directly to expose committed-message proofs - see (#core-proof). It also bypasses hash-to-scalar on a per-message basis under the `scalar` flag and attaches sub-proofs as described in (#sub-proofs).
+This profile uses the standard Blind BBS Signatures Interface directly without modifying its underlying cryptographic operations. It is distinct from the base BBS JPA (`BBS` of [@!I-D.ietf-jose-json-proof-algorithms, section 9.1.2.4]), and its `"alg": "BBS-MOD"` Issuer Header Parameter is bound into `domain` via `header_octets`.
 
 ## Parameters
 
 - **Curve / group**: BLS12-381, G1 subgroup.
-- **BBS ciphersuite**: `BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_` - identical to `BLS12-381-SHA-256` ([@!I-D.irtf-cfrg-bbs-signatures, section 7.2.2], with hash-to-curve SHA-256 SSWU random oracle [@!RFC9380]) in all parameters except the ciphersuite identifier.
-- **Hash-to-scalar**: as in the underlying BBS ciphersuite, with domain separation derived from `api_id`.
-- **Core proof operations**: `CoreProofGen` / `CoreProofVerify` of [@!I-D.irtf-cfrg-bbs-blind-signatures] invoked directly (not via `BlindProofGen`), so implementations MUST apply the `commits_indexes` and `disclosed_indexes` checks of `CoreProofGen`.
-- **Pedersen commitment generators**: `(G, H) = (Y_1, Y_0)` where `(Y_0, Y_1) = BBS.create_generators(2, "COM_DIS_" || api_id)`. Every committed-index commitment has the form `C_i = m_i * G + s_i * H` with `s_i` sampled per presentation by `CoreProofGen`.
-- **Per-message hash-to-scalar bypass**: governed by each leaf's `scalar` flag (see (#claims-mapping)).
-
-The `api_id` above follows the Interface identifier rule of [@!I-D.irtf-cfrg-bbs-blind-signatures, section 4.2] - `ciphersuite_id || "BLIND_H2G_HM2S_"` - applied to the ciphersuite identifier `BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_`. All BBS operations used by this document are the Blind BBS Interface operations, or the core operations they wrap, which that document parameterizes with this `api_id`.
+- **BBS ciphersuite**: `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 10]), based on `BLS12-381-SHA-256` ([@!I-D.irtf-cfrg-bbs-signatures, section 7.3.1], with hash-to-curve SHA-256 SSWU random oracle [@!RFC9380]) and using compact Sigma proofs [@?I-D.irtf-cfrg-sigma-protocols] made non-interactive with the Fiat-Shamir transformation [@?I-D.irtf-cfrg-fiat-shamir], instantiated with `sigma-proofs_Shake128_BLS12381` ([@!I-D.irtf-cfrg-bbs-blind-signatures, section 4]). Implementations therefore need SHAKE128 in addition to SHA-256.
+- **Message-to-scalar mapping**: `messages_to_scalars` of [@!I-D.irtf-cfrg-bbs-blind-signatures, section 6.1], with `"HASH"` (`scalar = false`) and `"RAW"` (`scalar = true`) per-message flags governed by `cmap` (and `kb`).
+- **Blind BBS Interface operations**: `BlindSign`, `VerifyBlindSign`, `BlindProofGen`, and `BlindProofVerify` of [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.2], invoked with optional blind-message inputs omitted (defaulting to no blind messages and `secret_prover_blind = 0`).
+- **Pedersen commitment generators**: `(G, H) = (Y_1, Y_0)` where `(Y_0, Y_1) = BBS.create_generators(2, "COM_DIS_" || api_id)`. Every committed-index commitment has the form `C_i = m_i * G + s_i * H` (`s_i * Y_0 + m_i * Y_1` in [@!I-D.irtf-cfrg-bbs-blind-signatures, section 5.3.7]) with `s_i` sampled per presentation by `BlindProofGen`.
 
 # Security Considerations
 
@@ -546,7 +558,7 @@ IANA is requested to register the following JSON Proof Algorithm in the "JSON We
 - Algorithm Name: BBS-MOD using SHA-256
 - Algorithm JSON Label: `BBS-MOD`
 - Algorithm CBOR Label: TBD (requested assignment 11)
-- Algorithm Description: Blind BBS over BLS12-381 with `CoreProofGen`-based committed-message proofs, the per-message `scalar` flag, and the sub-proof attachment mechanism of (#sub-proofs). Cipher suite identifier `BBS-MOD_BLS12381G1_XMD:SHA-256_SSWU_RO_BLIND_H2G_HM2S_`.
+- Algorithm Description: Blind BBS over BLS12-381 using the Blind BBS Signatures Interface (with `"HASH"`/`"RAW"` message mapping and committed-disclosure Sigma proofs) and the sub-proof attachment mechanism of (#sub-proofs). Interface identifier `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_BLIND_H2G_HM2S_`.
 - Algorithm Usage Location(s): Issued, Presented
 - JWP Implementation Requirements: Optional
 - Change Controller: IETF
@@ -627,6 +639,12 @@ Initial entries: none. Concrete sub-proof algorithms are expected to be register
 This document rests on the work captured in [@?TS14] by the EUDI Wallet expert group. The committed-message core proof builds on [@!I-D.irtf-cfrg-bbs-blind-signatures], and the modular committed-disclosure framework draws on [@?LSZ25].
 
 # Document History
+
+-01
+
+* use the Blind BBS Signatures Interface (`BlindSign`, `VerifyBlindSign`, `BlindProofGen`, `BlindProofVerify`) instead of the core operations
+* switch to the `BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_SIGMA-SHAKE128_` ciphersuite and drop the `BBS-MOD_` identifier prefix
+* replace the decimal scalar encoding with `"RAW"` messages (minimal big-endian octets)
 
 -00
 
